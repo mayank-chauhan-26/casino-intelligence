@@ -162,3 +162,17 @@ Last updated: 2026-11-30
 - Legacy Radar scanner snapshots and changes still use ephemeral SQLite on Render Free; data may disappear on a restart/redeploy. Backup/export should not be confused with automatic durable retention.
 - Scanner runs in background daemon threads inside a web worker and cannot guarantee completion across process restarts.
 - No publication of independent casino ratings, official licensing verification, verified player complaints or unreviewed accusations has occurred.
+
+
+## Phase 10 — 2026-11-30: durable scheduled Radar monitoring
+
+- Implemented native Supabase PostgreSQL Radar data model: `radar_monitored_targets`, `radar_observations`, `radar_change_flags`; enabled staff-only RLS and no anonymous table access.
+- Reused the existing `crawl_jobs` and its lease/claim/complete/fail functions; extended the job-kind constraint for `clarity_radar_page`, preserving the original allowed kinds. Seeded 15 sites (10 operator domain records, 5 primary benchmarks).
+- Added daily idempotent enqueue job `clarity-durable-radar-enqueue` at 01:05 UTC. Added authenticated Edge Function dispatch job `clarity-radar-worker-dispatch` every 10 minutes, with one source check per invocation.
+- Deployed `clarity-radar-worker` Supabase Edge Function. Its dispatch token is generated and stored only in Supabase Vault. A tightly restricted service-role-only RPC validates the token. A request without the token returned HTTP 401.
+- Crawler uses fixed HTTPS host allowlist, explicit no-redirect policy, response size and timeout limits and conservative robots.txt checks. Any blocked, ambiguous or inaccessible source is recorded as an access outcome, never as a safety accusation.
+- Verified an authorized end-to-end invocation returned HTTP 200, saved one `robots_review_required` observation in Supabase and successfully completed one durable job. Remaining jobs will be eligible for scheduled processing. No verified casino finding is claimed.
+- New private Radar history component in `/staff` reads source outcomes with user JWT and staff-only RLS; public `/integrity` displays a narrow aggregated summary returned by the read-only Supabase Edge Function.
+- GitHub CI frontend, backend API and PostgreSQL tests passed for the new dashboard build. Dedicated runbook: `docs/supabase-durable-radar.md`.
+- The previous Render FastAPI/SQLite Radar remains a **separate legacy preview**, not migrated. Persistent monitoring jobs and observations are now in Supabase, but earlier ephemeral scan history is not imported.
+- Supabase security advisor warns about `pg_net` installed in public (the extension is nonrelocatable) and disabled paid-tier leaked-password protection. Neither was hidden or changed without justification.
