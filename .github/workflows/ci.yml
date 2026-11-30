@@ -52,13 +52,15 @@ jobs:
         with:
           node-version: '22'
       - name: Build Next.js static site
-        run: cd frontend && npm install && npm run build
+        run: cd frontend && npm ci && npm run build
       - name: Summarize dependency advisories
         if: always()
         run: |
           cd frontend
           npm audit --json > npm-audit.json || true
           node -e 'const fs=require("fs");const x=JSON.parse(fs.readFileSync("npm-audit.json","utf8"));for(const [pkg,v] of Object.entries(x.vulnerabilities||{})){console.log(`${pkg}: ${v.severity} / ${v.range} / fix: ${JSON.stringify(v.fixAvailable)}`)}'
+      - name: Fail on high and critical npm advisories
+        run: cd frontend && npm audit --audit-level=high
 
         env:
           NEXT_PUBLIC_RADAR_API_URL: https://casino-intel-radar-api.onrender.com
