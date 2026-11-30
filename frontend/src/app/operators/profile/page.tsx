@@ -1,13 +1,27 @@
 "use client";
 import Link from "next/link";
-import {Suspense,useEffect,useState} from "react";
+import {Suspense} from "react";
 import {useSearchParams} from "next/navigation";
 import {Eyebrow} from "../../../components/Shell";
-type Claim={field_key:string;claim:string;source_url:string;source_kind:string;reviewed_at:string};
-type Data={slug:string;name:string;official_url:string;verticals:string[];status:string;rating:null;approved_evidence:Claim[]};
-const API=(process.env.NEXT_PUBLIC_RADAR_API_URL||"").replace(/\/$/,"");
-function ProfileContent(){const slug=useSearchParams().get("slug")||"";const [data,setData]=useState<Data|null>(null);const [state,setState]=useState("Loading research record...");
-useEffect(()=>{if(!slug||!API){setState("Operator not found.");return}fetch(API+"/api/operators/"+encodeURIComponent(slug)).then(r=>{if(!r.ok)throw Error("Operator not found or data service unavailable");return r.json()}).then(d=>{setData(d);setState("")}).catch(e=>setState(String(e)))},[slug]);
-if(!data)return <main><section className="pageHero"><Eyebrow>RESEARCH FILE</Eyebrow><h1>Operator research</h1><p>{state}</p></section><div className="contentBlock"><Link href="/operators">← Back to directory</Link></div></main>;
-return <main><div className="breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/operators">Operators</Link><span>/</span><b>{data.name}</b></div><section className="profileHero"><div className="profileIdentity"><div className="profileLogo">{data.name.slice(0,2).toUpperCase()}</div><div><Eyebrow>RESEARCH RECORD / {data.slug.toUpperCase()}</Eyebrow><h1>{data.name}</h1><p>{data.verticals.join(" / ")}</p></div></div><div className="profileNotice"><span className="noticeCircle">!</span><div><strong>Verification still pending</strong><p>A preliminary operator record is not a recommendation or safety certification.</p></div></div></section><section className="profileFacts"><div><span>INDEPENDENT RATING</span><b>Not rated</b></div><div><span>LICENSING STATUS</span><b>Not independently verified</b></div><div><span>OPERATOR RECORD</span><b>Research pending</b></div><div><span>APPROVED EVIDENCE ENTRIES</span><b>{data.approved_evidence.length}</b></div></section><section className="contentBlock"><div className="sectionTitle"><span className="sectionNumber">01 / RECORDED DETAILS</span><div><h2>Documented starting points</h2><p>Recorded website and classification are preliminary. They do not establish eligibility, legality, payments or safety.</p></div></div><div className="sourceFact"><div><span>Official website (unverified)</span><a href={data.official_url} target="_blank" rel="noreferrer">{data.official_url} ↗</a></div><div><span>Verticals</span><b>{data.verticals.join(", ")}</b></div></div><div className="sectionTitle" style={{marginTop:70}}><span className="sectionNumber">02 / APPROVED EVIDENCE</span><div><h2>Source-backed observations</h2><p>Approval is an editorial decision, not an independent regulatory verification.</p></div></div>{data.approved_evidence.length?data.approved_evidence.map((e,i)=><div className="publishedClaim" key={i}><span>{e.field_key.replaceAll("_"," ")}</span><p>{e.claim}</p><a href={e.source_url} target="_blank" rel="noreferrer">Read source ↗</a></div>):<div className="emptyInline">No published evidence yet.</div>}</section></main>}
-export default function DynamicOperatorProfile(){return <Suspense fallback={<main className="contentBlock">Loading research record…</main>}><ProfileContent/></Suspense>}
+import {usePublicRegistry} from "../../../lib/publicRegistry";
+
+function ResearchProfile(){
+ const slug=useSearchParams().get("slug")||"";
+ const {records,source,loading}=usePublicRegistry();
+ const op=records.find(o=>o.slug===slug);
+ if(!op)return <main><section className="pageHero"><Eyebrow>RESEARCH RECORD</Eyebrow><h1>Platform research.</h1><p>{loading?"Looking up the current registry…":"That platform is not present in the active research preview."}</p></section><section className="contentBlock"><Link href="/operators">← Return to directory</Link></section></main>;
+ return <main>
+  <div className="breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/operators">Operators</Link><span>/</span><b>{op.name}</b></div>
+  <section className="profileHero"><div className="profileIdentity"><div className="profileLogo">{op.name.slice(0,2).toUpperCase()}</div><div><Eyebrow>OPERATOR RESEARCH / {op.slug.toUpperCase()}</Eyebrow><h1>{op.name}</h1><p>{op.verticals.join(" / ")}</p></div></div>
+  <div className="profileNotice"><span className="noticeCircle">!</span><div><strong>Independent verification pending</strong><p>Listing an operator does not imply a licence, suitability or endorsement.</p></div></div></section>
+  <section className="profileFacts"><div><span>EDITORIAL SAFETY SCORE</span><b>Not rated</b></div><div><span>REGULATORY STATUS</span><b>Not verified</b></div><div><span>PAYMENT TERMS</span><b>Not verified</b></div><div><span>DATA SOURCE</span><b>{source}</b></div></section>
+  <section className="contentBlock">
+   <div className="sectionTitle"><span className="sectionNumber">01 / RECORDED IDENTITY</span><div><h2>Preliminary operator record</h2><p>Our directory currently holds identity, domain and categorization records, not a completed casino review or safety recommendation.</p></div></div>
+   <div className="sourceFact"><div><span>Recorded website</span>{op.official_url?<a href={op.official_url} rel="noreferrer" target="_blank">{op.official_url} ↗</a>:<b>Not recorded</b>}</div><div><span>Business model(s)</span><b>{op.verticals.join(", ")||"Awaiting classification"}</b></div><div><span>Clarity rating</span><b>Not rated</b></div></div>
+   <div className="sectionTitle" style={{marginTop:65}}><span className="sectionNumber">02 / SOURCE EVIDENCE</span><div><h2>What still needs verification</h2><p>Ownership, licensing, eligible countries, withdrawal policies, complaint history and player protections require corroborated sources and editorial review before we publish them.</p></div></div>
+   <div className="emptyInline">No independently verified research findings are available in the public Supabase preview for this operator.</div>
+   <p className="researchNote">Use <Link href="/compare" className="textLink">the comparison workspace</Link> to assess research completeness across the directory. A missing rating is not a zero rating or an approval.</p>
+  </section>
+ </main>;
+}
+export default function DynamicOperatorProfile(){return <Suspense fallback={<main className="contentBlock">Loading research record…</main>}><ResearchProfile/></Suspense>}
