@@ -1,4 +1,5 @@
 "use client";
+import ResearchWorklist from "../../components/ResearchWorklist";
 import {useEffect,useState} from "react";
 import Link from "next/link";
 import {Eyebrow} from "../../components/Shell";
@@ -158,6 +159,7 @@ export default function StaffPortal(){
         <div><h3>Editorial review queue</h3>{reviews.length?reviews.map(review=><div className="staffDataRow" key={review.id}><b>{review.status}</b><span>{new Date(review.submitted_at).toLocaleString()}</span></div>):<p>No review records available.</p>}
           <p className="staffFootnote">Editorial outcomes never turn unverified information into a verified safety finding automatically.</p>
         </div></div>
+        <ResearchWorklist accessToken={token} role={staffRole}/>
         <div className="staffWorkflow">
           {["admin","editor"].includes(staffRole)&&<form className="staffEvidenceForm" onSubmit={submitResearch}>
             <span className="sectionNumber">04 / EVIDENCE COLLECTION</span><h3>Submit source-backed research</h3>
