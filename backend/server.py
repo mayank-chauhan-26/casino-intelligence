@@ -35,6 +35,11 @@ SITES = [
     ("BetMGM", "real_money", "https://www.betmgm.com/"),
     ("bet365", "sportsbook", "https://www.bet365.com/"),
     ("Polymarket", "prediction_market", "https://polymarket.com/"),
+    ("888 Casino", "real_money", "https://888casino.ca/"),
+    ("Betway", "sportsbook", "https://betway.ca/"),
+    ("LeoVegas", "real_money", "https://www.leovegas.com/"),
+    ("DraftKings", "sportsbook", "https://casino.draftkings.com/"),
+    ("FanDuel", "sportsbook", "https://casino.fanduel.ca/"),
     ("Casino Guru", "benchmark", "https://casino.guru/casino-reviews"),
     ("AskGamblers", "benchmark", "https://www.askgamblers.com/online-casinos/reviews"),
     ("Casino.org", "benchmark", "https://www.casino.org/"),
@@ -189,12 +194,18 @@ def process(scan_id):
 def health():
     return {"status":"ok","service":"casino-intel-radar","storage":"ephemeral"}
 
+def verify_radar_admin(x_admin_key: str):
+    if not ADMIN_KEY or not hmac.compare_digest(x_admin_key, ADMIN_KEY):
+        raise HTTPException(status_code=403, detail="Administrator authentication required")
+
 @app.get("/api/websites")
-def websites():
+def websites(x_admin_key: str = Header(default="")):
+    verify_radar_admin(x_admin_key)
     return records("SELECT * FROM websites ORDER BY id")
 
 @app.get("/api/changes")
-def changes():
+def changes(x_admin_key: str = Header(default="")):
+    verify_radar_admin(x_admin_key)
     return records("""SELECT c.id,w.name AS website,w.category,w.url AS page_url,c.before_text,
         c.after_text,c.detected_at,c.verification_status
         FROM change_events c JOIN websites w ON w.id=c.site_id ORDER BY c.id DESC LIMIT 35""")
@@ -211,18 +222,19 @@ def scan_payload(scan_id):
     return result
 
 @app.get("/api/scans/latest")
-def latest_scan():
+def latest_scan(x_admin_key: str = Header(default="")):
+    verify_radar_admin(x_admin_key)
     rows = records("SELECT id FROM scans ORDER BY id DESC LIMIT 1")
     return scan_payload(rows[0]["id"]) if rows else None
 
 @app.get("/api/scans/{scan_id}")
-def get_scan(scan_id: int):
+def get_scan(scan_id: int, x_admin_key: str = Header(default="")):
+    verify_radar_admin(x_admin_key)
     return scan_payload(scan_id)
 
 @app.post("/api/scans")
 def start_scan(x_admin_key: str = Header(default="")):
-    if not ADMIN_KEY or not hmac.compare_digest(x_admin_key, ADMIN_KEY):
-        raise HTTPException(status_code=403,detail="Admin key required")
+    verify_radar_admin(x_admin_key)
     with LOCK, connect() as db:
         active = db.execute("SELECT id FROM scans WHERE status IN ('running','queued') LIMIT 1").fetchone()
         if active:
