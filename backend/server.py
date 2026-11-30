@@ -234,3 +234,6 @@ def start_scan(x_admin_key: str = Header(default="")):
 # Evidence-first operator registry and editorial review endpoints
 from intelligence import router as intelligence_router
 app.include_router(intelligence_router)
+
+from recovery import router as recovery_router
+app.include_router(recovery_router)
