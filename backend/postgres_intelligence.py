@@ -111,12 +111,11 @@ def evidence_queue(x_admin_key:str=Header(default=""),status:str="pending"):
     results=select(f"""SELECT e.id,o.name AS operator_name,o.slug AS operator_slug,
          e.field_key,e.claim,s.url AS source_url,s.source_kind,
          e.review_status AS status,e.submitted_at AS captured_at,
+         e.citation_excerpt AS supporting_notes,
          e.reviewed_at,e.review_rationale AS review_reason
          FROM ci_evidence e JOIN ci_operators o ON o.id=e.operator_id
          JOIN ci_sources s ON s.id=e.source_id {where}
          ORDER BY e.submitted_at DESC LIMIT 200""",args)
-    for x in results:
-        x["supporting_notes"]=""
     return jsonable_encoder(results)
 
 @router.post("/api/admin/evidence",status_code=201)
