@@ -1,6 +1,6 @@
+"use client";
 import OperatorOnboarding from "../../components/OperatorOnboarding";
 import EvidenceWorkbench from "../../components/EvidenceWorkbench";
-"use client";
 import {useEffect,useState} from "react";
 import Link from "next/link";
 import {Eyebrow,Unknown} from "../../components/Shell";
