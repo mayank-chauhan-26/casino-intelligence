@@ -1,9 +1,22 @@
 "use client";
-import {useEffect,useState} from "react";
-const API=(process.env.NEXT_PUBLIC_RADAR_API_URL||"").replace(/\/$/,"");
-type Claim={field_key:string;claim:string;source_url:string;source_kind:string;captured_at:string;reviewed_at:string|null};
+import Link from "next/link";
+import {usePublicRegistry} from "../lib/publicRegistry";
 export default function PublishedEvidence({slug}:{slug:string}){
-const [claims,setClaims]=useState<Claim[]>([]);const [ready,setReady]=useState(false);
-useEffect(()=>{if(!API)return;fetch(API+"/api/operators/"+encodeURIComponent(slug)).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>setClaims(data.approved_evidence||[])).catch(()=>{}).finally(()=>setReady(true))},[slug]);
-return <section className="profileSection"><span className="indexLabel">05 / EDITORIAL EVIDENCE LEDGER</span><h2>Source-backed research entries</h2><p>Only entries explicitly approved for publication appear below. Approval is not an independent safety certification, and claims may be geographically limited or outdated.</p>{claims.length?claims.map((e,i)=><div className="publishedClaim" key={i}><span>{e.field_key.replaceAll("_"," ")}</span><p>{e.claim}</p><a href={e.source_url} target="_blank" rel="noreferrer">Review cited source ↗</a><small>Source: {e.source_kind.replaceAll("_"," ")} · {e.reviewed_at?new Date(e.reviewed_at).toLocaleDateString():"Date not available"}</small></div>):<div className="emptyInline">{ready?"No editorially approved source evidence has been published for this operator.":"Checking current evidence records..."}</div>}</section>
+ const {records,source,loading}=usePublicRegistry();
+ const op=records.find(r=>r.slug===slug);
+ return <section className="profileSection">
+  <span className="indexLabel">05 / PUBLISHED EVIDENCE STATUS</span>
+  <h2>Verified findings & cited sources</h2>
+  <p>We do not publish claims from the temporary crawler database as independent findings. This page uses the same research registry as the directory and comparison workspace.</p>
+  <div className="emptyInline">
+   {loading?"Checking current research status…":
+    op?"No independently verified operator-specific licensing, payment, complaint, or player-safety assessment has been published in this preview.":
+    "The live research feed has not supplied a current record for this platform."}
+  </div>
+  <div className="sourceFact">
+   <div><span>Research feed</span><b>{source}</b></div>
+   <div><span>Current Clarity safety rating</span><b>Not rated</b></div>
+   <div><span>Verification process</span><Link href="/research">Read the methodology ↗</Link></div>
+  </div>
+ </section>;
 }
