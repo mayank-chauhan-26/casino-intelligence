@@ -70,3 +70,26 @@
 .monitoringPublic>small{font-size:11px;color:#798979}
 @media(max-width:850px){.monitoringPublicStats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:550px){.monitoringPublicStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Source-led regulatory research desk */
+.regulatoryDesk{margin:38px 0;padding:28px;border:1px solid #d1ddce;background:#fff}
+.regStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:26px 0 32px}
+.regStats>div{padding:20px;background:#ecf1e7;border:1px solid #d7e2d2;display:flex;flex-direction:column;gap:8px}
+.regStats strong{font-size:30px;line-height:1.1;letter-spacing:-.05em;color:#22533b}
+.regStats span{font-size:10px;line-height:1.5;color:#6e836f}
+.regulatoryDeskGrid{display:grid;grid-template-columns:1.4fr 1fr;gap:28px}
+.regulatoryDesk h4{font-size:20px;letter-spacing:-.04em;margin:0 0 22px}
+.regRecord{display:grid;grid-template-columns:.75fr 1fr;gap:14px;padding:15px 0;border-bottom:1px solid #e1e8de}
+.regRecord>div{display:flex;flex-direction:column;gap:7px}
+.regRecord b,.regSource b,.regHintRow b{font-size:12px;color:#244630}
+.regRecord small,.regSource small,.regHintRow small{font-size:11px;color:#7b8e7c;line-height:1.6}
+.regRecord a,.regSource a{font-size:11px;color:#326c44;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.regReviewStatus{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#986d3c}
+.regSource{background:#edf3e9;padding:18px;margin-bottom:11px;display:flex;flex-direction:column;gap:9px;border:1px solid #dbe6d7}
+.regSource p,.regHints p{font-size:12px;color:#748877;line-height:1.7;margin:0 0 5px}
+.regHints{border-top:1px solid #d3e0cf;padding-top:32px;margin-top:34px}
+.regHintRow{display:flex;flex-direction:column;gap:9px;padding:15px 0;border-bottom:1px solid #e3ebe0}
+.regHintRow p{font-size:12px;overflow-wrap:anywhere;color:#46634b;line-height:1.7}
+@media(max-width:820px){.regStats{grid-template-columns:repeat(2,1fr)}.regulatoryDeskGrid{grid-template-columns:1fr}}
+@media(max-width:520px){.regulatoryDesk{padding:18px}.regRecord{grid-template-columns:1fr;gap:8px}}
