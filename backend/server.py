@@ -230,3 +230,7 @@ def start_scan(x_admin_key: str = Header(default="")):
         db.commit()
     threading.Thread(target=process,args=(scan_id,),daemon=True).start()
     return scan_payload(scan_id)
+
+# Evidence-first operator registry and editorial review endpoints
+from intelligence import router as intelligence_router
+app.include_router(intelligence_router)
