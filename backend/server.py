@@ -236,9 +236,14 @@ def start_scan(x_admin_key: str = Header(default="")):
     threading.Thread(target=process,args=(scan_id,),daemon=True).start()
     return scan_payload(scan_id)
 
-# Evidence-first operator registry and editorial review endpoints
-from intelligence import router as intelligence_router
-app.include_router(intelligence_router)
-
-from recovery import router as recovery_router
-app.include_router(recovery_router)
+# Operator research can use durable PostgreSQL when DATABASE_URL is configured.
+# Existing Radar snapshots remain on SQLite until the separate scan migration.
+if os.environ.get("DATABASE_URL", "").startswith(("postgresql://", "postgres://")):
+    from postgres_intelligence import router as intelligence_router, initialize_postgres_registry
+    initialize_postgres_registry()
+    app.include_router(intelligence_router)
+else:
+    from intelligence import router as intelligence_router
+    from recovery import router as recovery_router
+    app.include_router(intelligence_router)
+    app.include_router(recovery_router)
