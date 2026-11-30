@@ -216,3 +216,11 @@ Outstanding: build actual analyst/approver regulator evidence decision workflow 
 - Supabase security advisor flags the two authenticated-executable SECURITY DEFINER functions. They contain explicit staff-role checks and fixed search paths, but need independent security review before public production. Existing pg_net schema and leaked-password warnings persist.
 - GitHub frontend, API and PostgreSQL integration tests passed on the implementation. Deployment status to be confirmed before calling it live.
 - Complete runbook: `docs/regulatory-two-person-review-phase13.md`.
+
+
+### Phase 13 hardening and regression tests (2026-11-30)
+- Refactored both regulatory submission and independent-decision entry points into public **SECURITY INVOKER** wrappers calling private-schema, tightly role-gated `app.internal_*` implementations. Anonymous callers cannot execute these entry points or mutate the underlying tables.
+- Fixed an unqualified `app_role` enum reference under the hardened empty SQL search path that was discovered by negative authorization testing.
+- After hardening, Supabase security advisor no longer reports the new authenticated-executable public SECURITY DEFINER warning. Two pre-existing warnings remain: pg_net extension placement and disabled leaked-password screening.
+- Tested role-less authenticated calls are denied. An authorized synthetic proposal and same-author review denial were tested in a **rolled-back database transaction**, and row counts confirm 0 surviving proposals, decisions, source evidence or safety scores.
+- These are SQL-level security tests, not a substitute for a real separate-account staff UI approval test. No new user was invented; a confirmed admin role already exists and a distinct approver is still needed.
