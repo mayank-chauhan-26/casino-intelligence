@@ -38,3 +38,22 @@
 
 /* Persistent editorial research worklist */
 .researchTasks{margin:39px 0;background:#fff;border:1px solid #d5dfd0;padding:28px}.researchTasksHeader{display:flex;align-items:center;justify-content:space-between;gap:25px}.researchTasksHeader h3{font-size:25px;letter-spacing:-.045em;margin:13px 0 8px}.researchTasksHeader p{font-size:12px;color:#7b897a;line-height:1.6}.researchTasksHeader button{border:1px solid #b7cbb6;padding:12px;color:#2f6343;background:#ebf4e7;font-size:11px;font-weight:800}.researchTasksCounters{display:flex;align-items:baseline;gap:13px;margin:16px 0 10px;color:#6e826f;font-size:12px}.researchTasksCounters strong{font:800 29px Manrope,sans-serif;color:#2b5034}.taskTable{border-top:1px solid #d8e2d4}.researchTask{display:grid;grid-template-columns:1.4fr .8fr auto;align-items:center;gap:18px;border-bottom:1px solid #d9e1d7;padding:16px 0}.researchTask>div:first-child{display:flex;flex-direction:column;gap:6px}.researchTask b{font-size:13px}.researchTask small{font-size:11px;color:#778977}.taskState{display:flex;flex-direction:column;gap:5px}.taskState span{font-size:9px;color:#557a55;letter-spacing:.1em;font-weight:800}.taskActions{display:flex;gap:6px}.taskActions button{font-size:10px;font-weight:800;padding:10px 12px;background:#e9f1e4;color:#325c39;border:1px solid #c9dac4}.taskActions button:disabled{opacity:.5}.taskActions button:nth-child(2){background:#f1eee7;color:#765e47;border-color:#dcd3c3}@media(max-width:720px){.researchTask{grid-template-columns:1fr 1fr}.taskActions{grid-column:1/-1}.researchTasksHeader{display:block}.researchTasksHeader button{margin-bottom:15px}}@media(max-width:520px){.researchTasks{padding:18px}.researchTask{gap:8px}.taskActions button{padding:9px}}
+
+
+/* Supabase durable Radar operations */
+.durableRadar{padding:28px;margin:35px 0;background:#fff;border:1px solid #d4e0d0}
+.durableMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#e8f0e5;padding:22px;gap:18px;margin:20px 0 5px}
+.durableMetrics>div{display:flex;flex-direction:column;gap:9px;border-right:1px solid #c9dac6}
+.durableMetrics>div:last-child{border:0}
+.durableMetrics span{font-size:9px;font-weight:800;letter-spacing:.08em;color:#66826a}
+.durableMetrics b{font-size:26px;letter-spacing:-.04em;color:#1c4d30}
+.radarHistoryTable{border-top:1px solid #d4e0d0;margin-top:22px}
+.radarHistoryRow{display:grid;grid-template-columns:1fr 1.1fr 1.5fr;gap:16px;align-items:center;padding:16px 4px;border-bottom:1px solid #e2e9e0}
+.radarHistoryRow>div{display:flex;flex-direction:column;gap:7px;min-width:0}
+.radarHistoryRow b{font-size:13px;color:#24402b}.radarHistoryRow small{color:#6f866f;font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+.radarHistoryRow a{color:#3e7750;text-decoration:underline;text-underline-offset:3px}
+.radarOutcome{font-size:12px;font-weight:800;text-transform:capitalize;color:#46694c}
+.radarFlagList{margin-top:30px;border-top:1px solid #d4e0d0}.radarFlagList h4{font-size:16px;color:#304d36}
+.radarFlagList p{font-size:11px;color:#748875;padding:10px 0;border-bottom:1px solid #dfe7dc}
+@media(max-width:850px){.durableMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}.durableMetrics>div:nth-child(2){border:0}.radarHistoryRow{grid-template-columns:1fr 1fr}.radarHistoryRow>div:last-child{grid-column:1/-1}}
+@media(max-width:520px){.durableRadar{padding:18px}.radarHistoryRow{gap:8px}}
