@@ -129,3 +129,16 @@ Last updated: 2026-11-30
 - Technical runbook: `docs/research-integrity-operations.md`.
 
 **Remaining:** Render private backend still uses temporary SQLite, staff-auth users and `user_roles` remain at 0; the Supabase backend adapter is not enabled because server-only credentials and live migration have not been validated. Database cron does not perform offsite crawling, verify licences or calculate player safety scores.
+
+
+## Phase 7 — 2026-11-30: staff identity and durable editorial workflow
+
+- New `/staff` route built with password-based Supabase Auth and role-checked staff access. This is an **invite-only** preview and uses in-memory tokens rather than saving refresh credentials locally.
+- Staff dashboard reads RLS-protected research quality and editorial review data under the user's Supabase JWT. Server-side authorization comes from the existing `public.user_roles` table; no user-metadata role claims are trusted.
+- Deployed `SECURITY INVOKER` database RPCs `submit_research_evidence` and `decide_research_evidence` with explicit staff-role requirements, validation and transactional writes into the **existing Supabase schema**. The two RPCs are denied to anonymous database roles.
+- Added a database trigger that prohibits reviewing one's own submission, changing the evidence linkage or altering an already-completed decision.
+- Staff portal can submit evidence and review claim details with source links; approval does **not** make unverified casino data verified.
+- Supabase advisor returned **zero security findings**; GitHub frontend, API and PostgreSQL test jobs passed. Render static site deployment `dep-dc6n90ff3r2c73ak9nug` was reported **live**.
+- **Activation blocker:** No real Supabase Auth accounts or staff roles exist yet. The project owner must explicitly create a confirmed staff identity and assign the correct database role. A real user login/evidence submission/approval test has therefore **not** yet been completed.
+- **Legacy migration blocker:** Existing Render `/admin` and scan processing still use the shared key and ephemeral SQLite. They remain available during migration; they are **not** yet protected by the new Supabase staff roles. No confidential database credential was added to Render.
+- Setup: `docs/staff-access-activation.md`.
