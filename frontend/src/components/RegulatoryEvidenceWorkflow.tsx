@@ -62,7 +62,8 @@ export default function RegulatoryEvidenceWorkflow({accessToken,role}:{accessTok
    const replies=await Promise.all(paths.map(path=>fetch(ROOT+"/rest/v1/"+path,options)));
    const all=await Promise.all(replies.map(checked));
    setChecks(all[0]);setRegulators(all[1]);setCasinos(all[2]);setSubmissions(all[3]);setDecisions(all[4]);
-   setCheckId(old=>all[0].some((c:Check)=>c.id===old)?old:(all[0][0]?.id||""));
+   const openChecks=(all[0] as Check[]).filter(c=>c.status!=="confirmed"&&!(all[3] as Submission[]).some(s=>s.check_id===c.id&&s.status==="pending"));
+   setCheckId(old=>openChecks.some(c=>c.id===old)?old:(openChecks[0]?.id||""));
    setMessage("");
   }catch(e){setMessage("Loading regulatory workflow: "+String(e))}
   finally{setBusy(false)}
