@@ -192,3 +192,14 @@ Last updated: 2026-11-30
 - Documentation: `docs/regulatory-verification-phase11.md`.
 
 Outstanding: build actual analyst/approver regulator evidence decision workflow under Supabase Auth; verify exact licence numbers, legal entities and authorized domains from live regulator records; collect structured payment/KYC data; test a transparent safety rating methodology before publishing any ratings.
+
+
+## Phase 12 — 2026-11-30: source-backed rating readiness (no calculated ratings)
+
+- Created `public.casino_rating_readiness` with `security_invoker=true`. It checks six prerequisite evidence dimensions: confirmed regulator review; source-backed ownership, withdrawal rules, player protection, country availability and complaint research.
+- Reads the existing verified fact and evidence-link records, but does not calculate, recommend or publish any safety score. The status `ready_for_manual_scoring_review` is only a qualification for subsequent human assessment.
+- Database queries confirmed 10 tracked platforms, **0** eligible for scoring, and 0 completed evidence prerequisites. No score record has been fabricated.
+- Revoked anonymous SELECT and exposed read-only readiness information solely through existing staff RLS; added `ScoringReadiness` to the authenticated /staff research workspace.
+- The UI explicitly labels unmet checks `Not verified`, not 0/100 or a poor/unsafe casino judgement.
+- Methodology design notes: `docs/scoring-readiness-gates.md`.
+- Remaining: independently documented regulator outcomes and verified structured facts, two-person editorial review, a published versioned scoring formula, confidence and appeal controls, and differentiated evaluation by online gaming vertical.
