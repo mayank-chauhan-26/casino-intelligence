@@ -1,5 +1,6 @@
 "use client";
 import ResearchWorklist from "../../components/ResearchWorklist";
+import DurableRadar from "../../components/DurableRadar";
 import {useEffect,useState} from "react";
 import Link from "next/link";
 import {Eyebrow} from "../../components/Shell";
@@ -160,6 +161,7 @@ export default function StaffPortal(){
           <p className="staffFootnote">Editorial outcomes never turn unverified information into a verified safety finding automatically.</p>
         </div></div>
         <ResearchWorklist accessToken={token} role={staffRole}/>
+        <DurableRadar accessToken={token}/>
         <div className="staffWorkflow">
           {["admin","editor"].includes(staffRole)&&<form className="staffEvidenceForm" onSubmit={submitResearch}>
             <span className="sectionNumber">04 / EVIDENCE COLLECTION</span><h3>Submit source-backed research</h3>
