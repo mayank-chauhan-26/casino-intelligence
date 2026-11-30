@@ -1,0 +1,54 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+
+const corsOrigin = "https://casino-intelligence-preview.onrender.com";
+const requestedSlugs = ["stake","chumba-casino","betmgm","bet365","polymarket"];
+const commonHeaders = {
+  "Access-Control-Allow-Origin": corsOrigin,
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+  "Access-Control-Allow-Methods": "GET, OPTIONS",
+  "Vary": "Origin",
+  "Content-Type": "application/json; charset=utf-8",
+  "Cache-Control": "public, max-age=60"
+};
+function response(body:unknown,status=200){
+  return new Response(JSON.stringify(body),{status,headers:commonHeaders});
+}
+async function lookup(table:string,filter:string){
+  const base=Deno.env.get("SUPABASE_URL");
+  const secret=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if(!base||!secret) throw new Error("Function environment incomplete");
+  const request=new URL(base+"/rest/v1/"+table+"?"+filter);
+  const result=await fetch(request.toString(),{
+    headers:{"apikey":secret,"Authorization":"Bearer "+secret,"Accept":"application/json"},
+    signal:AbortSignal.timeout(9000)
+  });
+  if(!result.ok)throw new Error("Research registry unavailable");
+  return await result.json();
+}
+Deno.serve(async(req)=>{
+  const origin=req.headers.get("origin");
+  if(origin&&origin!==corsOrigin)return response({error:"Origin not allowed"},403);
+  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:commonHeaders});
+  if(req.method!=="GET")return response({error:"Method not allowed"},405);
+  try{
+    const slugs=requestedSlugs.join(",");
+    const casinos=await lookup("casinos","select=id,slug,name,summary,publication_status&slug=in.("+slugs+")");
+    const ids=casinos.map((x:{id:string})=>x.id).join(",");
+    if(!ids)return response({operators:[],count:0,source:"supabase",status:"research_preview"});
+    const [verticals,domains]=await Promise.all([
+      lookup("platform_verticals","select=casino_id,vertical&casino_id=in.("+ids+")"),
+      lookup("casino_domains","select=casino_id,domain,is_primary&casino_id=in.("+ids+")")
+    ]);
+    const operators=casinos.map((x:{id:string;slug:string;name:string;publication_status:string})=>({
+      slug:x.slug,name:x.name,
+      verticals:verticals.filter((v:{casino_id:string})=>v.casino_id===x.id).map((v:{vertical:string})=>v.vertical),
+      official_url:(()=>{const d=domains.find((v:{casino_id:string;is_primary:boolean})=>v.casino_id===x.id&&v.is_primary);return d?"https://"+d.domain+"/":"";})(),
+      status:x.publication_status,
+      rating:null,
+      approved_evidence_count:0
+    }));
+    return response({operators,count:operators.length,source:"supabase",status:"preliminary_unverified"});
+  }catch(_error){
+    return response({error:"Research registry temporarily unavailable"},503);
+  }
+});
