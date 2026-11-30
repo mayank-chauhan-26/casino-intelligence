@@ -1,6 +1,6 @@
 {
-  "name": "casino-intelligence",
-  "version": "0.2.0",
+  "name": "clarity-intelligence",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",

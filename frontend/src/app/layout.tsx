@@ -1,3 +1,4 @@
 import "./globals.css";
-export const metadata = { title: "Casino Intelligence | Research-first casino monitoring", description: "Casino intelligence, source monitoring, evidence and change detection." };
-export default function RootLayout({ children }: Readonly<{children: React.ReactNode}>) {return <html lang="en"><body>{children}</body></html>;}
+import {Header,Footer} from "../components/Shell";
+export const metadata={title:{default:"Clarity Intelligence | Independent Gambling Research",template:"%s · Clarity Intelligence"},description:"Independent iGaming research, operator directories, comparison tools, player safety, and evidence-led intelligence.",robots:{index:false,follow:false}};
+export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en"><body><Header/>{children}<Footer/></body></html>}
