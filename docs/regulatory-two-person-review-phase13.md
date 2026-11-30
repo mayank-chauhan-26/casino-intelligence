@@ -21,13 +21,15 @@ Clarity's approach differs: regulator-submitted source excerpts stay private; a 
 ## Atomic staff RPCs
 - `public.submit_regulatory_evidence`: restricted to authenticated `admin` or `editor` users via `app.has_role`. Only accepts HTTPS sources hosted on the recorded official regulator domain or a subdomain; the date cannot be in the future or more than 90 days old. For a proposed positive confirmation it requires a legal entity, registration number and matching recorded operator domain. Creates a private, non-demo evidence record and pending submission together.
 - `public.decide_regulatory_evidence`: restricted to a different authenticated `admin` or `approver` identity. Requires at least 15 characters of rationale, prevents self-review, locks the pending proposal and records the decision atomically. Approval updates the existing jurisdiction-specific case; rejection leaves it unconfirmed.
-- Both are carefully limited `SECURITY DEFINER` RPCs because underlying tables intentionally deny direct updates from browser clients. Access is explicitly revoked from public/anon and restricted to authenticated callers, then further checked against `public.user_roles` at function entry. Supabase's security advisor still flags that signed-in users are *technically able to invoke* these privileged functions. This is **intentional with explicit role validation**, but it must be reviewed by an external security expert before production use.
+- The public-facing `submit_regulatory_evidence` and `decide_regulatory_evidence` RPCs are **SECURITY INVOKER** wrappers with `PUBLIC`/`anon` execution revoked. Their privileged, fully role-checked implementations live in the unexposed `app` schema as `app.internal_submit_regulatory_evidence` and `app.internal_decide_regulatory_evidence`. The private functions require a valid JWT-linked staff role from `public.user_roles`; the review function also enforces a distinct reviewer. Tables still deny direct browser mutations. Supabase's exposed SECURITY DEFINER warning was cleared after this change. Independent production security review is still recommended.
 - Existing evidence-immutability trigger and a new regulatory submission trigger prevent revising original submissions, editing recorded outcomes or self-approval outside the authorized workflow.
 
 ## Verification so far
 - Database confirms functions exist with fixed empty search paths, anonymous callers have no EXECUTE, and direct authenticated INSERT/UPDATE on the critical tables are denied.
 - No regulatory submissions or decisions were fabricated. The database still contains zero confirmed regulator cases and zero Clarity casino scores.
 - One confirmed Supabase administrator account and role exist; no second reviewer account is assigned. It is therefore not possible to validate the entire two-person flow with real user credentials yet.
+- Tested a synthetic valid analyst submission using an existing administrator JWT claim in a single SQL rollback transaction, and confirmed the author could not approve their own submission. The test left no source, submission or decision records behind. This exercises database authorization logic, **not a real browser sign-in or separate-account approval test**.
+- Fixed an empty-search-path role enum qualification bug (`::public.app_role`) found by negative authorization testing.
 - Frontend includes the new `RegulatoryEvidenceWorkflow` component inside `/staff`, showing official source links, analyst submissions, independent review queue and decision history.
 - GitHub frontend, API and PostgreSQL integration tests passed; live browser login/RPC interaction has not been independently tested.
 
@@ -41,4 +43,4 @@ Clarity's approach differs: regulator-submitted source excerpts stay private; a 
 ## Outstanding Supabase security advisor warnings
 - `pg_net` extension installed in public schema (currently non-relocatable in this project).
 - Supabase leaked-password protection disabled under the Free plan.
-- Two intentionally role-gated authenticated-executable SECURITY DEFINER RPCs noted above.
+- Privileged implementations are now private-schema only; no public SECURITY DEFINER RPC warning remains.
