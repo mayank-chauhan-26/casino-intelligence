@@ -41,7 +41,7 @@ jobs:
       - name: Install PostgreSQL and API test dependencies
         run: python -m pip install -r backend/requirements.txt pytest
       - name: Run real PostgreSQL integration test
-        run: cd backend && python -m pytest -q test_postgres_intelligence.py
+        run: cd backend && python -m pytest -q test_postgres_intelligence.py test_pg_migration.py
   frontend-build:
     runs-on: ubuntu-latest
     steps:
