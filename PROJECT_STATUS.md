@@ -142,3 +142,23 @@ Last updated: 2026-11-30
 - **Activation blocker:** No real Supabase Auth accounts or staff roles exist yet. The project owner must explicitly create a confirmed staff identity and assign the correct database role. A real user login/evidence submission/approval test has therefore **not** yet been completed.
 - **Legacy migration blocker:** Existing Render `/admin` and scan processing still use the shared key and ephemeral SQLite. They remain available during migration; they are **not** yet protected by the new Supabase staff roles. No confidential database credential was added to Render.
 - Setup: `docs/staff-access-activation.md`.
+
+
+## Phase 9 — 2026-11-30: dependency fixes and Radar endpoint protection
+
+### Implemented and deployed
+- FastAPI Radar read routes `GET /api/websites`, `GET /api/scans/latest`, `GET /api/scans/{id}` and `GET /api/changes` now require `X-Admin-Key` with timing-safe comparison. Only `GET /health` remains public. Previously these endpoints exposed scan history and unverified content-change extracts anonymously.
+- Radar admin frontend requires the operator to enter and unlock with the existing administrator key before loading private endpoints. It sends the key on all read operations and pauses polling when the key is cleared. It does not persist the key in local storage.
+- Added five website monitoring targets: 888 Casino, Betway, LeoVegas, DraftKings and FanDuel. Total scanner targets: 15 (10 operator websites plus 5 research benchmarks). **No claim that all these source crawls succeeded or produced verified facts.**
+- Added `backend/test_radar_auth.py` and included it in the GitHub API test job. Explicitly checks that unauthenticated and incorrect-key requests fail with HTTP 403, and authorized requests can retrieve the registry.
+- Updated frontend to Next.js `16.4.6` and pinned patched PostCSS `8.5.34` via npm overrides. GitHub production build and dependency audit reported **zero npm vulnerabilities**; no automatic fix of production bugs was claimed.
+- Added and committed `frontend/package-lock.json`, generated and validated on a GitHub runner. CI now uses `npm ci` with an enforced failure threshold for high and critical dependency advisories.
+- Synced `frontend/tsconfig.json` with Next.js 16's React JSX runtime settings.
+- Render API deploy `dep-dc6pe9navr4c739evs20` (commit `1623eb9b...`) and static frontend deploy `dep-dc6penq9lscs73d3lfqg` (same commit) both reported `live`. Backend API, frontend production build and PostgreSQL integration CI jobs passed. **Independent HTTP/browser testing of Render endpoints was unavailable**; do not claim it was done.
+
+### Outstanding security and reliability issues
+- Supabase leaked-password protection is only available on Pro and above; the user asked to avoid charges, so it has not been activated. No paid plan was provisioned.
+- Legacy Radar authentication uses a shared admin key and in-memory client state, not a complete Supabase Auth-based staff RBAC/session system. The staff-auth workflow still requires a verified staff user and role assignment; `/admin` remains a temporary preview.
+- Legacy Radar scanner snapshots and changes still use ephemeral SQLite on Render Free; data may disappear on a restart/redeploy. Backup/export should not be confused with automatic durable retention.
+- Scanner runs in background daemon threads inside a web worker and cannot guarantee completion across process restarts.
+- No publication of independent casino ratings, official licensing verification, verified player complaints or unreviewed accusations has occurred.
