@@ -57,3 +57,16 @@
 .radarFlagList p{font-size:11px;color:#748875;padding:10px 0;border-bottom:1px solid #dfe7dc}
 @media(max-width:850px){.durableMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}.durableMetrics>div:nth-child(2){border:0}.radarHistoryRow{grid-template-columns:1fr 1fr}.radarHistoryRow>div:last-child{grid-column:1/-1}}
 @media(max-width:520px){.durableRadar{padding:18px}.radarHistoryRow{gap:8px}}
+
+
+/* Evidence integrity: source monitoring */
+.monitoringPublic{margin:54px 0;border-top:1px solid #d3ddce;padding-top:35px}
+.monitoringPublic h2{font-size:clamp(25px,3vw,35px);letter-spacing:-.05em;margin:16px 0 11px}
+.monitoringPublic>p{font-size:13px;color:#718374;line-height:1.75;max-width:750px}
+.monitoringPublicStats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:25px 0 18px}
+.monitoringPublicStats>div{background:#e7eee4;border:1px solid #d3e0d0;padding:18px;display:flex;flex-direction:column;gap:12px}
+.monitoringPublicStats span{font-size:9px;font-weight:800;color:#678069;letter-spacing:.07em}
+.monitoringPublicStats strong{font-size:29px;color:#245238;letter-spacing:-.04em}
+.monitoringPublic>small{font-size:11px;color:#798979}
+@media(max-width:850px){.monitoringPublicStats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:550px){.monitoringPublicStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
