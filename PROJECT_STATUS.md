@@ -176,3 +176,19 @@ Last updated: 2026-11-30
 - GitHub CI frontend, backend API and PostgreSQL tests passed for the new dashboard build. Dedicated runbook: `docs/supabase-durable-radar.md`.
 - The previous Render FastAPI/SQLite Radar remains a **separate legacy preview**, not migrated. Persistent monitoring jobs and observations are now in Supabase, but earlier ephemeral scan history is not imported.
 - Supabase security advisor warns about `pg_net` installed in public (the extension is nonrelocatable) and disabled paid-tier leaked-password protection. Neither was hidden or changed without justification.
+
+
+## Phase 11 — 2026-11-30: source-backed regulatory research and extraction
+
+- Consulted Casino Guru, AskGamblers, Casino.org, Casinomeister and Gambling.com review methodologies and official regulator registers. Competitor ratings are not reused as Clarity scores.
+- Added `public.regulatory_registers` with three verified official research references: iGaming Ontario, UK Gambling Commission business register and Malta Gaming Authority licensee hub.
+- Added `public.regulatory_verification_checks` with five Ontario-specific manual review cases attached to existing sourced draft records. The schema requires reviewer identity, regulator evidence, check date and a registration number before any case may be marked confirmed. **Zero cases were confirmed.**
+- Added private `public.radar_extraction_hints` for licence, withdrawal, KYC, player-protection, promotional terms and country-restriction terminology. Function `app.extract_radar_research_hints()` generates unverified keyword hints from successful Radar source observations, not published facts or scores.
+- Scheduled `clarity-daily-extraction-hints` at 03:40 UTC. Tested the extractor with a synthetic observation inside a rolled-back transaction; four categories matched and all test records were discarded. Actual production hints remain 0 because the two existing source observations needed robots review.
+- All three tables have RLS, staff-only reads and no anonymous direct access. Supabase privilege checks confirmed anonymous SELECT is denied.
+- New `frontend/src/components/RegulatoryDesk.tsx` integrated into the authenticated /staff page, showing official sources, pending jurisdiction cases and candidate hints without claiming that they are verified.
+- CI frontend production build, API tests and PostgreSQL integration tests all passed. Render frontend release `dep-dc6pr9pksfps73f7o3t0` triggered; check deployment status before describing it as live.
+- Supabase advisor still warns about nonrelocatable pg_net installed in public and disabled leaked-password screening. No subscription upgrade was made. No staff account was invented.
+- Documentation: `docs/regulatory-verification-phase11.md`.
+
+Outstanding: build actual analyst/approver regulator evidence decision workflow under Supabase Auth; verify exact licence numbers, legal entities and authorized domains from live regulator records; collect structured payment/KYC data; test a transparent safety rating methodology before publishing any ratings.
