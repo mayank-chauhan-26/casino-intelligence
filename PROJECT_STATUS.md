@@ -100,3 +100,18 @@ Last updated: 2026-11-30
 - No independently verified casino ratings, regulatory integrations, user complaint moderation, or analyst account system.
 - The managed database migration requires authorized provider access, schema application, encrypted credentials and controlled transfer/verification of existing data.
 - Render deployment and GitHub CI were verified; independent direct browser requests to the live endpoints failed from the execution environment, so UI interaction has not been independently verified.
+
+
+## Phase 5 — existing Supabase restoration and public preview directory (2026-11-30)
+
+- Existing SHIIF MEDIA free Supabase project `Casino-Intel` restored to `ACTIVE_HEALTHY`.
+- Reused its existing `public.casinos`, `casino_domains`, `data_sources`, `evidence`, `casino_facts`, `audit_log` schema instead of applying the older greenfield `ci_*` schema.
+- Seeded five **draft** research identities, eight vertical memberships, domains and five primary benchmark sources. No rating or licensing claim was invented.
+- Added `platform_verticals` and private `platform_editorial_reviews` with RLS.
+- Fixed a SECURITY DEFINER affiliate disclosure view and nine missing FK indexes; Supabase advisor no longer reports those specific warnings. Other warnings remain for a later targeted security pass.
+- Deployed Supabase Edge Function `clarity-preview-registry` exposing a narrow **read-only** public research preview (only those five operator identities/domains/categories, never private evidence).
+- Next.js directory now attempts to load the Supabase Edge Function with the public anon credential and falls back to the prior API/seed records if unavailable.
+- Render frontend deploy `dep-dc6luf95efls7399og3g` reported `live`; the directory build passed in GitHub Actions. Edge Function reported `ACTIVE`. Full authenticated browser retrieval has not been independently confirmed.
+- Added `backend/supabase_existing_intelligence.py` for the existing schema, guarded behind server-side `DATABASE_PROVIDER=supabase_existing` and `DATABASE_URL` settings. This **has not been enabled on Render**, and end-to-end administrator evidence writes through it remain unverified.
+- **Private research data, scan jobs, scan snapshots and the original admin API remain on temporary SQLite on Render until secure server credentials, a controlled export/migration and integration verification are completed.** Never put PostgreSQL passwords or service-role keys in frontend/public GitHub code.
+- Record of real schema changes and remaining integration tasks: `database/SUPABASE_EXISTING_ROLLOUT.md`.
