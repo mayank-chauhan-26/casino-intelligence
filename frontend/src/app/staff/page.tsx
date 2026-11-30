@@ -15,6 +15,9 @@ type Quality={
   pending_editorial_reviews:number;unverified_facts:number;stale_evidence_30d:number;
 };
 type Review={id:string;status:string;submitted_at:string};
+type Platform={slug:string;name:string};
+const FIELD_KEYS=["operating_company","parent_company","licensing_authority","licence_number","licence_status","registered_jurisdiction","restricted_countries","supported_countries","payment_methods","minimum_withdrawal","withdrawal_processing","kyc_requirements","responsible_gambling_tools","support_channels","ownership","launch_year","official_domain","bonus_terms","complaint_status","regulatory_warning","other"];
+const SOURCE_TYPES=["official_operator","regulator","benchmark","industry_publication","other"];
 
 function authHeaders(accessToken:string){
   return {"apikey":API_KEY,"Authorization":"Bearer "+accessToken,"Accept":"application/json"};
@@ -32,6 +35,14 @@ export default function StaffPortal(){
   const [userEmail,setUserEmail]=useState("");
   const [quality,setQuality]=useState<Quality[]>([]);
   const [reviews,setReviews]=useState<Review[]>([]);
+  const [platforms,setPlatforms]=useState<Platform[]>([]);
+  const [operatorSlug,setOperatorSlug]=useState("stake");
+  const [fieldKey,setFieldKey]=useState("licensing_authority");
+  const [claim,setClaim]=useState("");
+  const [sourceUrl,setSourceUrl]=useState("");
+  const [sourceKind,setSourceKind]=useState("regulator");
+  const [notes,setNotes]=useState("");
+  const [decisionReason,setDecisionReason]=useState("");
   const [message,setMessage]=useState("");
   const [busy,setBusy]=useState(false);
 
@@ -75,20 +86,49 @@ export default function StaffPortal(){
     if(!access)return;
     setBusy(true);setMessage("");
     try{
-      const [qualityResult,reviewResult]=await Promise.all([
+      const [qualityResult,reviewResult,platformResult]=await Promise.all([
         fetch(URL+"/rest/v1/research_quality_snapshots?select=id,captured_at,total_platforms,draft_platforms,missing_primary_domains,unclassified_platforms,missing_primary_benchmarks,pending_editorial_reviews,unverified_facts,stale_evidence_30d&order=captured_at.desc&limit=8",{headers:authHeaders(access),cache:"no-store"}),
-        fetch(URL+"/rest/v1/platform_editorial_reviews?select=id,status,submitted_at&order=submitted_at.desc&limit=30",{headers:authHeaders(access),cache:"no-store"})
+        fetch(URL+"/rest/v1/platform_editorial_reviews?select=id,status,submitted_at&order=submitted_at.desc&limit=30",{headers:authHeaders(access),cache:"no-store"}),
+        fetch(URL+"/rest/v1/casinos?select=slug,name&order=name.asc&limit=250",{headers:authHeaders(access),cache:"no-store"})
       ]);
       setQuality(await jsonOrThrow(qualityResult));
-      setReviews(await jsonOrThrow(reviewResult));
+      setReviews(await jsonOrThrow(reviewResult));setPlatforms(await jsonOrThrow(platformResult));
     }catch(error){setMessage("Private data request failed: "+String(error))}
     finally{setBusy(false)}
   }
   useEffect(()=>{if(token&&staffRole)refresh(token)},[token,staffRole]);
   async function logout(){
     if(token)await fetch(URL+"/auth/v1/logout",{method:"POST",headers:authHeaders(token)}).catch(()=>{});
-    setToken("");setStaffRole("");setUserEmail("");setEmail("");setPassword("");setQuality([]);setReviews([]);
+    setToken("");setStaffRole("");setUserEmail("");setEmail("");setPassword("");setQuality([]);setReviews([]);setPlatforms([]);
     setMessage("Signed out. Session credentials have been cleared from this page.");
+  }
+  async function submitResearch(event:React.FormEvent){
+    event.preventDefault();
+    if(!token||!["admin","editor"].includes(staffRole)){setMessage("Editorial role required.");return}
+    setBusy(true);setMessage("");
+    try{
+      await jsonOrThrow(await fetch(URL+"/rest/v1/rpc/submit_research_evidence",{
+        method:"POST",headers:{...authHeaders(token),"Content-Type":"application/json"},
+        body:JSON.stringify({p_casino_slug:operatorSlug,p_field:fieldKey,p_claim:claim,p_source_url:sourceUrl,p_source_kind:sourceKind,p_notes:notes})
+      }));
+      setMessage("Evidence submitted as pending. It cannot be published as a verified fact without independent review.");
+      setClaim("");setSourceUrl("");setNotes("");await refresh(token);
+    }catch(e){setMessage("Submission failed: "+String(e))}
+    finally{setBusy(false)}
+  }
+  async function decide(reviewId:string,decision:"approved"|"rejected"){
+    if(!token||!["admin","approver"].includes(staffRole)){setMessage("Approver role required.");return}
+    if(decisionReason.trim().length<8){setMessage("Enter a review rationale with at least eight characters.");return}
+    setBusy(true);setMessage("");
+    try{
+      await jsonOrThrow(await fetch(URL+"/rest/v1/rpc/decide_research_evidence",{
+        method:"POST",headers:{...authHeaders(token),"Content-Type":"application/json"},
+        body:JSON.stringify({p_review_id:reviewId,p_decision:decision,p_reason:decisionReason})
+      }));
+      setDecisionReason("");setMessage("Decision recorded. Editorial approval does not establish independent regulatory verification.");
+      await refresh(token);
+    }catch(e){setMessage("Decision failed: "+String(e))}
+    finally{setBusy(false)}
   }
   const latest=quality[0];
   return <main>
@@ -116,8 +156,30 @@ export default function StaffPortal(){
         <div className="staffMetrics"><div><span>TRACKED PLATFORMS</span><strong>{latest?.total_platforms??"—"}</strong></div><div><span>DRAFT RECORDS</span><strong>{latest?.draft_platforms??"—"}</strong></div><div><span>PENDING EVIDENCE REVIEWS</span><strong>{latest?.pending_editorial_reviews??"—"}</strong></div><div><span>MISSING CLASSIFICATIONS</span><strong>{latest?.unclassified_platforms??"—"}</strong></div></div>
         <div className="staffPanels"><div><h3>Recent integrity audits</h3>{quality.length?quality.map(q=><div className="staffDataRow" key={q.id}><b>{new Date(q.captured_at).toLocaleString()}</b><span>{q.total_platforms} records · {q.unverified_facts} unverified facts · {q.missing_primary_domains} missing domains</span></div>):<p>No audit history returned for this role.</p>}</div>
         <div><h3>Editorial review queue</h3>{reviews.length?reviews.map(review=><div className="staffDataRow" key={review.id}><b>{review.status}</b><span>{new Date(review.submitted_at).toLocaleString()}</span></div>):<p>No review records available.</p>}
-          <p className="staffFootnote">Review and approval actions are withheld until the authorized workflow is migrated from the shared-key preview.</p>
+          <p className="staffFootnote">Editorial outcomes never turn unverified information into a verified safety finding automatically.</p>
         </div></div>
+        <div className="staffWorkflow">
+          {["admin","editor"].includes(staffRole)&&<form className="staffEvidenceForm" onSubmit={submitResearch}>
+            <span className="sectionNumber">04 / EVIDENCE COLLECTION</span><h3>Submit source-backed research</h3>
+            <p>A submitted claim remains unverified. Every record keeps its source and enters the editorial queue.</p>
+            <label>PLATFORM<select value={operatorSlug} onChange={e=>setOperatorSlug(e.target.value)}>{platforms.map(x=><option key={x.slug} value={x.slug}>{x.name}</option>)}</select></label>
+            <label>FACT CATEGORY<select value={fieldKey} onChange={e=>setFieldKey(e.target.value)}>{FIELD_KEYS.map(x=><option key={x} value={x}>{x.replaceAll("_"," ")}</option>)}</select></label>
+            <label>RESEARCH CLAIM<textarea value={claim} onChange={e=>setClaim(e.target.value)} minLength={3} maxLength={3000} required placeholder="Precisely describe the claim. Attribute it to the cited source."/></label>
+            <label>HTTPS SOURCE URL<input type="url" value={sourceUrl} onChange={e=>setSourceUrl(e.target.value)} required placeholder="https://regulator-or-official-source.example/..."/></label>
+            <label>SOURCE TYPE<select value={sourceKind} onChange={e=>setSourceKind(e.target.value)}>{SOURCE_TYPES.map(x=><option key={x} value={x}>{x.replaceAll("_"," ")}</option>)}</select></label>
+            <label>ANALYST NOTES<textarea maxLength={1500} value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Date checked, geography, contradictions or qualifications"/></label>
+            <button type="submit" disabled={busy||!claim.trim()||!platforms.length}>Submit pending evidence ↗</button>
+          </form>}
+          {["admin","approver"].includes(staffRole)&&<section className="staffDecisionPanel">
+            <span className="sectionNumber">05 / INDEPENDENT REVIEW</span><h3>Editorial decisions</h3><p>Authors cannot approve their own work. Review the original source before making a decision.</p>
+            <label>REVIEW RATIONALE<input value={decisionReason} minLength={8} maxLength={1000} onChange={e=>setDecisionReason(e.target.value)} placeholder="Required evidence-based explanation (8+ characters)"/></label>
+            {reviews.filter(x=>x.status==="pending").length?reviews.filter(x=>x.status==="pending").map(x=><div className="staffDecisionRow" key={x.id}>
+              <div><b>Pending review</b><small>{new Date(x.submitted_at).toLocaleString()}</small></div>
+              <div><button disabled={busy} onClick={()=>decide(x.id,"approved")}>Approve</button><button disabled={busy} onClick={()=>decide(x.id,"rejected")}>Reject</button></div>
+            </div>):<p>No pending items. You can submit research from an authorized editor account.</p>}
+            <small className="staffFootnote">Review identifiers are shown without public claims. The database enforces the author/approver separation.</small>
+          </section>}
+        </div>
       </div>}
       <div className="staffBottom"><Link href="/integrity">Public research-integrity report ↗</Link><Link href="/admin">Legacy Radar preview ↗</Link></div>
     </section>
