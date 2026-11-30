@@ -203,3 +203,16 @@ Outstanding: build actual analyst/approver regulator evidence decision workflow 
 - The UI explicitly labels unmet checks `Not verified`, not 0/100 or a poor/unsafe casino judgement.
 - Methodology design notes: `docs/scoring-readiness-gates.md`.
 - Remaining: independently documented regulator outcomes and verified structured facts, two-person editorial review, a published versioned scoring formula, confidence and appeal controls, and differentiated evaluation by online gaming vertical.
+
+
+## Phase 13 — 2026-11-30: two-person regulatory evidence review
+
+- Implemented two durable, staff-restricted records: `regulatory_evidence_submissions` stores original source-backed proposed findings; `regulatory_review_decisions` stores a permanent independent decision log.
+- Added atomic, role-gated `submit_regulatory_evidence` and `decide_regulatory_evidence` Supabase RPCs. Original records require the official regulator host, observation date, analyst rationale and, when proposing confirmation, the legal entity, registration number and matched recorded website domain.
+- Separate reviewer `admin`/`approver` must not be the source author. Approvals update `regulatory_verification_checks` only after a second-person decision; rejections do not mark a licence verified. Direct staff table writes are denied; an immutability trigger protects the submission and decision state.
+- New `RegulatoryEvidenceWorkflow` on authenticated `/staff` provides proposal form, review source links, 15-character rationale requirement, approval/rejection controls and decision history.
+- Checked anonymous function execution is denied, direct authenticated update/insert to verification tables is denied, and persistent submissions/decisions remain 0; no verified licence or score was fabricated.
+- Current Supabase project has **one confirmed administrator account and one admin role** (updated since Phase 12). A second distinct reviewer account is still necessary for true two-person sign-off; real-user sign-in and approval round trip is not yet verified.
+- Supabase security advisor flags the two authenticated-executable SECURITY DEFINER functions. They contain explicit staff-role checks and fixed search paths, but need independent security review before public production. Existing pg_net schema and leaked-password warnings persist.
+- GitHub frontend, API and PostgreSQL integration tests passed on the implementation. Deployment status to be confirmed before calling it live.
+- Complete runbook: `docs/regulatory-two-person-review-phase13.md`.
