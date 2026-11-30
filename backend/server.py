@@ -16,7 +16,12 @@ from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 APP = FastAPI(title="Casino Intel Radar API", version="0.2.0")
-APP.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"])
+TRUSTED_FRONTENDS = [origin.strip().rstrip("/") for origin in os.environ.get(
+    "FRONTEND_ORIGINS",
+    "https://casino-intelligence-preview.onrender.com,http://localhost:3000"
+).split(",") if origin.strip()]
+APP.add_middleware(CORSMiddleware, allow_origins=TRUSTED_FRONTENDS,
+                   allow_methods=["GET", "POST"], allow_headers=["Content-Type", "X-Admin-Key"])
 app = APP
 
 DATABASE_PATH = os.environ.get("DATABASE_PATH", "/tmp/casino_intel_radar.db")
