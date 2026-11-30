@@ -40,3 +40,27 @@ Last updated: 2026-11-30
 4. Implement admin source review, verification workflow, editorial status and audit history.
 5. Expand navigation and SEO pages only when content and legal review are substantial enough to avoid thin content.
 6. Recheck dependency advisories and preserve green frontend build.
+
+
+## Phase 2 update — 2026-11-30
+
+### Implemented
+- SQLite-backed operator registry with separate operator-to-vertical membership, seeded from the initial five records.
+- Public operator API: `GET /api/operators`, `GET /api/operators/{slug}`.
+- Protected editorial evidence submissions, queue, approvals/rejections, immutable-attempt audit entries and JSON export.
+- Backend input validation: field allowlist, HTTPS source references, category allowlist and duplicate-slug prevention.
+- Research directory loads live API records with static seed fallback and includes a generic runtime profile for newly added operators.
+- Existing SEO-friendly static operator profiles can display editorially approved source entries with citation URLs.
+- Admin forms: submit evidence, approve/reject with rationale, add an operator, export registry.
+- CI: GitHub Actions FastAPI endpoint tests and Next.js production build both passed after fixing the client directive.
+- Durable PostgreSQL target schema prepared in `database/postgres_schema.sql`; **not deployed**.
+- Render Free frontend and API deployed from commit `d1ac99a8620b7a78e69df4221c0344638634f993`; provider marked both live.
+
+### Remaining important blockers
+- **Live registry writes are not durable.** Render Free SQLite in `/tmp` disappears on reboot/redeploy. Avoid entering irreplaceable manual findings until connected durable database is implemented.
+- Shared secret key does not constitute full analyst accounts, RBAC, or identity attribution.
+- Editorial approval does not independently validate factual accuracy; manual source checking required.
+- New dynamic operator profiles use a generic query URL during static-hosting phase. Dedicated static SEO routes are generated only for the original five records.
+- No independent safety ratings, no real complaint submission, no reliable scheduler or durable job queue.
+- Render reports services live; separate browser-level UI and new API route checks are not yet independently confirmed by this agent.
+- Render Free PostgreSQL would expire after 30 days and was deliberately **not** created.
