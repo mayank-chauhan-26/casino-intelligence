@@ -34,7 +34,7 @@ Deno.serve(async(req)=>{
     const slugs=requestedSlugs.join(",");
     const casinos=await lookup("casinos","select=id,slug,name,summary,publication_status&slug=in.("+slugs+")");
     const ids=casinos.map((x:{id:string})=>x.id).join(",");
-    if(!ids)return response({operators:[],count:0,source:"supabase",status:"research_preview"});
+    if(!ids)return response({operators:[],count:0,source:"supabase",status:"research_preview",quality:null});
     const [verticals,domains]=await Promise.all([
       lookup("platform_verticals","select=casino_id,vertical&casino_id=in.("+ids+")"),
       lookup("casino_domains","select=casino_id,domain,is_primary&casino_id=in.("+ids+")")
@@ -47,7 +47,28 @@ Deno.serve(async(req)=>{
       rating:null,
       approved_evidence_count:0
     }));
-    return response({operators,count:operators.length,source:"supabase",status:"preliminary_unverified"});
+    // Only aggregated, non-sensitive integrity figures are made public.
+    // This does not expose private reviews, allegations or analyst identity.
+    let quality=null;
+    try{
+      const rows=await lookup("research_quality_snapshots",
+        "select=captured_at,total_platforms,draft_platforms,missing_primary_domains,unclassified_platforms,missing_primary_benchmarks,pending_editorial_reviews,unverified_facts,stale_evidence_30d&order=captured_at.desc&limit=1");
+      if(rows.length){
+        const q=rows[0];
+        quality={
+          checked_at:q.captured_at,
+          tracked_platforms:q.total_platforms,
+          draft_platforms:q.draft_platforms,
+          missing_primary_domains:q.missing_primary_domains,
+          missing_categories:q.unclassified_platforms,
+          missing_benchmarks:q.missing_primary_benchmarks,
+          awaiting_editorial_review:q.pending_editorial_reviews,
+          unverified_facts:q.unverified_facts,
+          stale_source_evidence:q.stale_evidence_30d
+        };
+      }
+    }catch(_ignored){ /* Registry remains available if health metrics fail. */ }
+    return response({operators,count:operators.length,source:"supabase",status:"preliminary_unverified",quality});
   }catch(_error){
     return response({error:"Research registry temporarily unavailable"},503);
   }
