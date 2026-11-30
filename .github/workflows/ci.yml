@@ -16,7 +16,7 @@ jobs:
       - name: Compile all Python backend modules
         run: python -m compileall -q backend
       - name: Run operator research workflow tests
-        run: cd backend && python -m pytest -q test_intelligence.py test_recovery.py
+        run: cd backend && python -m pytest -q test_intelligence.py test_recovery.py test_radar_auth.py
   postgres-integration:
     runs-on: ubuntu-latest
     services:
@@ -53,5 +53,12 @@ jobs:
           node-version: '22'
       - name: Build Next.js static site
         run: cd frontend && npm install && npm run build
+      - name: Summarize dependency advisories
+        if: always()
+        run: |
+          cd frontend
+          npm audit --json > npm-audit.json || true
+          node -e 'const fs=require("fs");const x=JSON.parse(fs.readFileSync("npm-audit.json","utf8"));for(const [pkg,v] of Object.entries(x.vulnerabilities||{})){console.log(`${pkg}: ${v.severity} / ${v.range} / fix: ${JSON.stringify(v.fixAvailable)}`)}'
+
         env:
           NEXT_PUBLIC_RADAR_API_URL: https://casino-intel-radar-api.onrender.com
