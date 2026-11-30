@@ -115,3 +115,17 @@ Last updated: 2026-11-30
 - Added `backend/supabase_existing_intelligence.py` for the existing schema, guarded behind server-side `DATABASE_PROVIDER=supabase_existing` and `DATABASE_URL` settings. This **has not been enabled on Render**, and end-to-end administrator evidence writes through it remain unverified.
 - **Private research data, scan jobs, scan snapshots and the original admin API remain on temporary SQLite on Render until secure server credentials, a controlled export/migration and integration verification are completed.** Never put PostgreSQL passwords or service-role keys in frontend/public GitHub code.
 - Record of real schema changes and remaining integration tasks: `database/SUPABASE_EXISTING_ROLLOUT.md`.
+
+
+## Phase 6 — 2026-11-30: research quality automation and security hardening
+
+- Applied `clarity_harden_function_search_paths` migration, setting fixed safe search paths for 19 preexisting database functions. Afterward, Supabase security advisors returned **zero findings**. SQL tests verified the weighting utility remains usable. The public schema denies CREATE to anon and authenticated roles.
+- Deployed `clarity_daily_private_research_integrity_audits` migration. Supabase Cron job `clarity-daily-research-integrity` runs at **03:15 UTC daily** and stores metrics in `public.research_quality_snapshots` with staff-only RLS.
+- Inserted and verified first daily integrity snapshot: 5 platform records, all drafts; 0 missing primary domains; 0 unclassified; 5 sources; 0 missing benchmarks. These are **database completeness** checks, NOT external casino verification.
+- Extended JWT-guarded `clarity-preview-registry` Edge Function (v2) to return limited **aggregated** database quality metrics alongside the five explicit research-preview operator records. No raw editorial evidence or personal information is returned.
+- Implemented public `/integrity` page with timestamp, data completeness statuses, explicit uncertainty and refresh control; fixed missing mobile navigation by introducing a real mobile menu.
+- GitHub frontend build, API tests and PostgreSQL integration tests all passed. Render Static Site deploy `dep-dc6m44m1egvs73filbhg` reported **live**; `/integrity` appeared in generated page list. External browser/Edge Function HTTP response cannot be independently verified from the restricted test environment.
+- Verified anonymous role sees 0 draft casino records directly due to RLS.
+- Technical runbook: `docs/research-integrity-operations.md`.
+
+**Remaining:** Render private backend still uses temporary SQLite, staff-auth users and `user_roles` remain at 0; the Supabase backend adapter is not enabled because server-only credentials and live migration have not been validated. Database cron does not perform offsite crawling, verify licences or calculate player safety scores.
