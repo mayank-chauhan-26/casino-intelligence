@@ -2,15 +2,16 @@
 import {useEffect,useState} from "react";
 import {operators as seedOperators} from "./operators";
 
+export type ResearchProvenance={source_name:string;jurisdiction:string;reference_date:string;source_url:string};
 export type ResearchOperator={
  slug:string;name:string;verticals:string[];official_url:string;
- status:string;rating:null;approved_evidence_count:number;
+ status:string;rating:null;approved_evidence_count:number;provenance?:ResearchProvenance|null;
 };
 export const PREVIEW_ENDPOINT="https://dvffqttaulvnitdqmvml.supabase.co/functions/v1/clarity-preview-registry";
 
 const fallback:ResearchOperator[]=seedOperators.map(o=>({
  slug:o.slug,name:o.name,verticals:[o.type,...(o.secondary?[o.secondary]:[])],
- official_url:o.url,status:"research_pending",rating:null,approved_evidence_count:0
+ official_url:o.url,status:"research_pending",rating:null,approved_evidence_count:0,provenance:null
 }));
 function normalize(raw:unknown):ResearchOperator[]{
  if(!Array.isArray(raw))throw new Error("Invalid registry response");
@@ -23,7 +24,12 @@ function normalize(raw:unknown):ResearchOperator[]{
   const url=website.startsWith("https://")?website:"";
   return {slug,name:String(item.name||"Unnamed platform"),verticals:Array.isArray(item.verticals)?[...new Set(item.verticals.filter((v):v is string=>typeof v==="string"))]:[],
     official_url:url,status:String(item.status||"research_pending"),rating:null,
-    approved_evidence_count:0};
+    approved_evidence_count:0,provenance: (item.provenance&&typeof item.provenance==="object"&&!Array.isArray(item.provenance)) ? {
+       source_name:String((item.provenance as Record<string,unknown>).source_name||""),
+       jurisdiction:String((item.provenance as Record<string,unknown>).jurisdiction||""),
+       reference_date:String((item.provenance as Record<string,unknown>).reference_date||""),
+       source_url:String((item.provenance as Record<string,unknown>).source_url||"")
+     }:null};
  }).sort((a,b)=>a.name.localeCompare(b.name));
 }
 export function usePublicRegistry(){
