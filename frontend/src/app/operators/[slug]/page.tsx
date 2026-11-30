@@ -3,8 +3,8 @@ import {notFound} from "next/navigation";
 import {operators,ratingWeights} from "../../../lib/operators";
 import {Eyebrow,Unknown} from "../../../components/Shell";
 export function generateStaticParams(){return operators.map(x=>({slug:x.slug}))}
-export function generateMetadata({params}:{params:{slug:string}}){const op=operators.find(x=>x.slug===params.slug);return {title:op?op.name+" research profile | Clarity Intelligence":"Operator not found",description:op?.summary||"Research profile"}}
-export default function OperatorPage({params}:{params:{slug:string}}){const op=operators.find(x=>x.slug===params.slug);if(!op)return notFound();return <main>
+export async function generateMetadata({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const op=operators.find(x=>x.slug===slug);return {title:op?op.name+" research profile | Clarity Intelligence":"Operator not found",description:op?.summary||"Research profile"}}
+export default async function OperatorPage({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const op=operators.find(x=>x.slug===slug);if(!op)return notFound();return <main>
 <div className="breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/operators">Operators</Link><span>/</span><b>{op.name}</b></div>
 <section className="profileHero"><div className="profileIdentity"><div className="profileLogo">{op.initials}</div><div><Eyebrow>OPERATOR RESEARCH FILE / {op.slug.toUpperCase()}</Eyebrow><h1>{op.name}</h1><p>{op.type}{op.secondary?" / "+op.secondary:""}</p></div></div><div className="profileNotice"><span className="noticeCircle">!</span><div><strong>Independent verification pending</strong><p>This is a preliminary research record, not an endorsement or completed casino review.</p></div></div></section>
 <section className="profileFacts"><div><span>EDITORIAL RATING</span><b>Not rated</b></div><div><span>LICENSING STATUS</span><b>Not verified</b></div><div><span>PAYMENTS & WITHDRAWALS</span><b>Not verified</b></div><div><span>LAST INDEPENDENT VERIFICATION</span><b>Not available</b></div></section>
