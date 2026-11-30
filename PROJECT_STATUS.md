@@ -64,3 +64,20 @@ Last updated: 2026-11-30
 - No independent safety ratings, no real complaint submission, no reliable scheduler or durable job queue.
 - Render reports services live; separate browser-level UI and new API route checks are not yet independently confirmed by this agent.
 - Render Free PostgreSQL would expire after 30 days and was deliberately **not** created.
+
+## Phase 3: recovery and data protection (2026-11-30)
+
+### Implemented and tested
+- Added `GET /api/admin/research-health` for source-evidence counts and editorial activity.
+- Added `POST /api/admin/restore` with schema-validated JSON export recovery, restricted to a fresh seed-only registry. Backup import rejects populated editorial state instead of overwriting it.
+- Added admin UI for selecting a JSON export, explicitly confirming a restore, inspecting research metrics and explaining temporary storage.
+- Added tests for unauthorized imports, corrupt data, idempotence/replay rejection, and recovery of a new operator plus an approved citation.
+- Restricted CORS origins to configured trusted frontend origins (default production preview + local Next.js development), rather than allowing arbitrary origins.
+- Research notes in `docs/benchmark-audit-2026-11-30.md` document the five required benchmark websites with source links.
+
+### Constraints that still apply
+- Backup/restore is a **temporary recovery measure**, not a durable managed database. It requires a human to download and safeguard exports; losing the filesystem before export may still destroy changes.
+- RESTORE refuses backups over databases with editorial activity. Do not assume the import UI can merge records into an active database.
+- This is not a true private authenticated admin portal: it uses one shared admin key in browser requests. Strong per-user authentication and server-side session management remain necessary.
+- A connected permanent PostgreSQL provider (for example an eligible Supabase project) is required before migrating production records, performing recurring monitoring or storing complaints/evidence safely.
+- Do not claim that live source crawling or licensing verification is complete.
