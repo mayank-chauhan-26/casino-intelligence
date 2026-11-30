@@ -70,7 +70,24 @@ Deno.serve(async(req)=>{
         };
       }
     }catch(_ignored){ /* Registry remains available if health metrics fail. */ }
-    return response({operators,count:operators.length,source:"supabase",status:"preliminary_unverified",quality});
+    let monitoring=null;
+    try{
+      const [targets,attempts,flags]=await Promise.all([
+        lookup("radar_monitored_targets","select=id&enabled=eq.true&limit=50"),
+        lookup("radar_observations","select=outcome,captured_at&order=captured_at.desc&limit=100"),
+        lookup("radar_change_flags","select=status&order=detected_at.desc&limit=100")
+      ]);
+      monitoring={
+        registered_sources:targets.length,
+        recent_attempts:attempts.length,
+        successful_fetches:attempts.filter((x:{outcome:string})=>x.outcome==="success").length,
+        restricted_or_review_required:attempts.filter((x:{outcome:string})=>["robots_blocked","robots_review_required","access_denied"].includes(x.outcome)).length,
+        unverified_change_flags:flags.filter((x:{status:string})=>x.status==="unverified").length,
+        latest_attempt_at:attempts[0]?.captured_at||null,
+        scope:"Last 100 attempts and flags; not lifetime counts"
+      };
+    }catch(_ignored){ /* Database integrity stays visible if monitoring service is unavailable. */ }
+    return response({operators,count:operators.length,source:"supabase",status:"preliminary_unverified",quality,monitoring});
   }catch(_error){
     return response({error:"Research registry temporarily unavailable"},503);
   }
