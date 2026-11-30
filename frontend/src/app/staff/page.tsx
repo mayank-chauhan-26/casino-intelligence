@@ -3,6 +3,7 @@ import ResearchWorklist from "../../components/ResearchWorklist";
 import DurableRadar from "../../components/DurableRadar";
 import RegulatoryDesk from "../../components/RegulatoryDesk";
 import ScoringReadiness from "../../components/ScoringReadiness";
+import RegulatoryEvidenceWorkflow from "../../components/RegulatoryEvidenceWorkflow";
 import {useEffect,useState} from "react";
 import Link from "next/link";
 import {Eyebrow} from "../../components/Shell";
@@ -165,6 +166,7 @@ export default function StaffPortal(){
         <ResearchWorklist accessToken={token} role={staffRole}/>
         <DurableRadar accessToken={token}/>
         <RegulatoryDesk accessToken={token}/>
+        <RegulatoryEvidenceWorkflow accessToken={token} role={staffRole}/>
         <ScoringReadiness accessToken={token}/>
         <div className="staffWorkflow">
           {["admin","editor"].includes(staffRole)&&<form className="staffEvidenceForm" onSubmit={submitResearch}>
