@@ -81,3 +81,22 @@ Last updated: 2026-11-30
 - This is not a true private authenticated admin portal: it uses one shared admin key in browser requests. Strong per-user authentication and server-side session management remain necessary.
 - A connected permanent PostgreSQL provider (for example an eligible Supabase project) is required before migrating production records, performing recurring monitoring or storing complaints/evidence safely.
 - Do not claim that live source crawling or licensing verification is complete.
+
+
+## Phase 4: durable database integration readiness (2026-11-30)
+
+### Deployed code and verified automated tests
+- Added optional PostgreSQL operator data API in `backend/postgres_intelligence.py`, activated only if a PostgreSQL `DATABASE_URL` is configured.
+- Tests on GitHub Actions disposable PostgreSQL 16 passed: operator registry and multi-vertical links, source-backed evidence submission, editorial approval, admin protection, status metrics, export, and repeat-safe SQLite backup migration.
+- Added `backend/migrate_sqlite_export.py` and `database/POSTGRES_SETUP.md` for carefully controlled import of existing SQLite registry data.
+- Improved CORS protection for the API (trusted site origins only).
+- Added admin research-health metrics, safeguarded SQLite JSON backup restoration, and mode-aware disabling of SQLite restoration in PostgreSQL mode.
+- Added benchmark research memo at `docs/benchmark-audit-2026-11-30.md`.
+- Render frontend and API deployments from commit `f0a7c019e877ecadc0000c639b3d9b2981673668` both reported `live`.
+
+### Not yet complete
+- No permanent managed PostgreSQL database has been connected. **The live site remains on temporary SQLite.**
+- Only operator/editorial records have a PostgreSQL adapter; Radar scan jobs, snapshots and change events still use temporary SQLite.
+- No independently verified casino ratings, regulatory integrations, user complaint moderation, or analyst account system.
+- The managed database migration requires authorized provider access, schema application, encrypted credentials and controlled transfer/verification of existing data.
+- Render deployment and GitHub CI were verified; independent direct browser requests to the live endpoints failed from the execution environment, so UI interaction has not been independently verified.
