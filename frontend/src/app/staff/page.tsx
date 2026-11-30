@@ -14,7 +14,7 @@ type Quality={
   missing_primary_domains:number;unclassified_platforms:number;missing_primary_benchmarks:number;
   pending_editorial_reviews:number;unverified_facts:number;stale_evidence_30d:number;
 };
-type Review={id:string;status:string;submitted_at:string};
+type Review={id:string;status:string;submitted_at:string;casino_facts?:{criterion:string;value:{claim?:string};casinos?:{name:string}};evidence?:{url:string;kind:string}};
 type Platform={slug:string;name:string};
 const FIELD_KEYS=["operating_company","parent_company","licensing_authority","licence_number","licence_status","registered_jurisdiction","restricted_countries","supported_countries","payment_methods","minimum_withdrawal","withdrawal_processing","kyc_requirements","responsible_gambling_tools","support_channels","ownership","launch_year","official_domain","bonus_terms","complaint_status","regulatory_warning","other"];
 const SOURCE_TYPES=["official_operator","regulator","benchmark","industry_publication","other"];
@@ -88,7 +88,7 @@ export default function StaffPortal(){
     try{
       const [qualityResult,reviewResult,platformResult]=await Promise.all([
         fetch(URL+"/rest/v1/research_quality_snapshots?select=id,captured_at,total_platforms,draft_platforms,missing_primary_domains,unclassified_platforms,missing_primary_benchmarks,pending_editorial_reviews,unverified_facts,stale_evidence_30d&order=captured_at.desc&limit=8",{headers:authHeaders(access),cache:"no-store"}),
-        fetch(URL+"/rest/v1/platform_editorial_reviews?select=id,status,submitted_at&order=submitted_at.desc&limit=30",{headers:authHeaders(access),cache:"no-store"}),
+        fetch(URL+"/rest/v1/platform_editorial_reviews?select=id,status,submitted_at,casino_facts(criterion,value,casinos(name)),evidence(url,kind)&order=submitted_at.desc&limit=30",{headers:authHeaders(access),cache:"no-store"}),
         fetch(URL+"/rest/v1/casinos?select=slug,name&order=name.asc&limit=250",{headers:authHeaders(access),cache:"no-store"})
       ]);
       setQuality(await jsonOrThrow(qualityResult));
@@ -174,7 +174,7 @@ export default function StaffPortal(){
             <span className="sectionNumber">05 / INDEPENDENT REVIEW</span><h3>Editorial decisions</h3><p>Authors cannot approve their own work. Review the original source before making a decision.</p>
             <label>REVIEW RATIONALE<input value={decisionReason} minLength={8} maxLength={1000} onChange={e=>setDecisionReason(e.target.value)} placeholder="Required evidence-based explanation (8+ characters)"/></label>
             {reviews.filter(x=>x.status==="pending").length?reviews.filter(x=>x.status==="pending").map(x=><div className="staffDecisionRow" key={x.id}>
-              <div><b>Pending review</b><small>{new Date(x.submitted_at).toLocaleString()}</small></div>
+              <div className="staffReviewDetail"><b>{x.casino_facts?.casinos?.name||"Research review"}</b><small>{x.casino_facts?.criterion?.replaceAll("_"," ")||"Source evidence"} · {new Date(x.submitted_at).toLocaleString()}</small><p>{x.casino_facts?.value?.claim||"Review original evidence in the source record."}</p>{x.evidence?.url&&<a href={x.evidence.url} target="_blank" rel="noreferrer">Open original source ↗</a>}</div>
               <div><button disabled={busy} onClick={()=>decide(x.id,"approved")}>Approve</button><button disabled={busy} onClick={()=>decide(x.id,"rejected")}>Reject</button></div>
             </div>):<p>No pending items. You can submit research from an authorized editor account.</p>}
             <small className="staffFootnote">Review identifiers are shown without public claims. The database enforces the author/approver separation.</small>
