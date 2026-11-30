@@ -1,5 +1,53 @@
 "use client";
-import Link from "next/link";import {useState} from "react";
-import {operators} from "../../lib/operators";import {Eyebrow,Unknown} from "../../components/Shell";
-const fields=[["Business model",(x:string)=>operators.find(o=>o.slug===x)?.type||"—"],["Secondary vertical",(x:string)=>operators.find(o=>o.slug===x)?.secondary||"None recorded"],["Regulatory licence",()=>""],["Licence status",()=>""],["Eligible countries",()=>""],["Withdrawal processing",()=>""],["Complaint history",()=>""],["Player protection tools",()=>""],["Independent safety score",()=>""],["Data confidence",()=>""],["Recorded source",(x:string)=>operators.find(o=>o.slug===x)?.url||"—"]] as const;
-export default function ComparePage(){const [a,setA]=useState("stake"),[b,setB]=useState("chumba-casino");const left=operators.find(o=>o.slug===a)!,right=operators.find(o=>o.slug===b)!;return <main><section className="pageHero"><Eyebrow>RESEARCH TOOL / 001</Eyebrow><h1>Compare beyond<br/><em>the headline.</em></h1><p>Compare what is documented, and see exactly where evidence is missing. No invented scores or unverified claims.</p></section><section className="contentBlock compareBlock"><div className="comparisonIntro"><h2>Side-by-side analysis</h2><p>Choose two platforms to examine their available research records.</p></div><div className="compareSelectors"><div><label htmlFor="select-a">PLATFORM A</label><select id="select-a" value={a} onChange={e=>setA(e.target.value)}>{operators.map(o=><option key={o.slug} value={o.slug}>{o.name}</option>)}</select></div><div className="vs">VS.</div><div><label htmlFor="select-b">PLATFORM B</label><select id="select-b" value={b} onChange={e=>setB(e.target.value)}>{operators.map(o=><option key={o.slug} value={o.slug}>{o.name}</option>)}</select></div></div>{a===b&&<p className="inlineWarning">Both columns are showing the same platform. Select different operators for a meaningful comparison.</p>}<div className="compareGridHeader"><div>COMPARISON FACTOR</div><div><span className="operatorInitial">{left.initials}</span><b>{left.name}</b><Link href={"/operators/"+a}>Profile ↗</Link></div><div><span className="operatorInitial">{right.initials}</span><b>{right.name}</b><Link href={"/operators/"+b}>Profile ↗</Link></div></div><div className="compareTable">{fields.map(([name,fn])=><div className="compareLine" key={name}><strong>{name}</strong>{[a,b].map((x,i)=>{const value=fn(x);return <div key={i}>{value?name==="Recorded source"?<a href={value} rel="noreferrer" target="_blank" className="sourceUrl">Visit source ↗</a>:<span>{value}</span>:<Unknown/>}</div>})}</div>)}</div><div className="comparisonDisclosure"><b>Research integrity note</b><p>These are preliminary records, not comparative recommendations. Unverified or missing details cannot be used to conclude one platform is safer than another.</p></div></section></main>}
+import Link from "next/link";
+import {useState} from "react";
+import {usePublicRegistry,operatorProfileHref,type ResearchOperator} from "../../lib/publicRegistry";
+import {Eyebrow,Unknown} from "../../components/Shell";
+
+const unavailable=[
+ "Licensing authority","Licence status","Supported jurisdictions",
+ "Withdrawal conditions","Complaint findings","Responsible-gambling tools",
+ "Independent safety rating","Editorial evidence confidence"
+];
+function OperatorTitle({operator}:{operator:ResearchOperator}){
+ return <><span className="operatorInitial">{operator.name.slice(0,2).toUpperCase()}</span>
+ <b>{operator.name}</b><Link href={operatorProfileHref(operator.slug)}>Profile ↗</Link></>;
+}
+export default function ComparePage(){
+ const {records,source,loading}=usePublicRegistry();
+ const [first,setFirst]=useState("stake");
+ const [second,setSecond]=useState("chumba-casino");
+ const left=records.find(o=>o.slug===first)||records[0];
+ const right=records.find(o=>o.slug===second)||records.find(o=>o.slug!==left?.slug)||records[0];
+ if(!left||!right)return <main><section className="pageHero"><Eyebrow>RESEARCH COMPARISON</Eyebrow><h1>No records yet.</h1></section></main>;
+ const options=records.map(o=><option value={o.slug} key={o.slug}>{o.name}</option>);
+ const row=(title:string,valueA:string,valueB:string)=><div className="compareLine" key={title}><strong>{title}</strong><div>{valueA||<Unknown/>}</div><div>{valueB||<Unknown/>}</div></div>;
+ return <main>
+  <section className="pageHero"><Eyebrow>RESEARCH TOOL / 001</Eyebrow>
+    <h1>Compare beyond<br/><em>the headline.</em></h1>
+    <p>Understand what is recorded, what is missing and why incomplete research cannot establish that one platform is safer than another.</p>
+  </section>
+  <section className="contentBlock compareBlock">
+   <div className="comparisonIntro"><h2>Side-by-side research</h2><p>{loading?"Syncing live registry…":source}. Choose two platforms from the same research database as the directory.</p></div>
+   <div className="compareSelectors">
+    <div><label htmlFor="select-a">PLATFORM A</label><select id="select-a" value={left.slug} onChange={e=>setFirst(e.target.value)}>{options}</select></div>
+    <div className="vs">VS.</div>
+    <div><label htmlFor="select-b">PLATFORM B</label><select id="select-b" value={right.slug} onChange={e=>setSecond(e.target.value)}>{options}</select></div>
+   </div>
+   {left.slug===right.slug&&<p className="inlineWarning">You have selected the same platform in both columns.</p>}
+   <div className="compareGridHeader"><div>COMPARISON FACTOR</div><div><OperatorTitle operator={left}/></div><div><OperatorTitle operator={right}/></div></div>
+   <div className="compareTable">
+    {row("Business models",left.verticals.join(", "),right.verticals.join(", "))}
+    {row("Research publication status","Preliminary record","Preliminary record")}
+    {row("Independent editorial score","Not rated","Not rated")}
+    {unavailable.map(label=>row(label,"Not independently verified","Not independently verified"))}
+    <div className="compareLine"><strong>Recorded website</strong>
+     {[left,right].map(o=><div key={o.slug}>{o.official_url?<a href={o.official_url} target="_blank" rel="noreferrer" className="sourceUrl">Visit recorded site ↗</a>:<Unknown/>}</div>)}
+    </div>
+   </div>
+   <div className="comparisonDisclosure"><b>Evidence standards</b>
+    <p>Clarity does not automatically reuse competitor ratings or presume the legal status of a platform from its classification. Licence records, banking rules, complaints and availability must be assessed in context and attributed to reliable sources.</p>
+   </div>
+  </section>
+ </main>;
+}
