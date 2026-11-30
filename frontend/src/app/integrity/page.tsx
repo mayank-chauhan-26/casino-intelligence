@@ -14,7 +14,8 @@ type Metrics = {
   unverified_facts:number;
   stale_source_evidence:number;
 };
-type Summary = {count:number;source:string;status:string;quality:Metrics|null};
+type Monitoring={registered_sources:number;recent_attempts:number;successful_fetches:number;restricted_or_review_required:number;unverified_change_flags:number;latest_attempt_at:string|null;scope:string};
+type Summary = {count:number;source:string;status:string;quality:Metrics|null;monitoring?:Monitoring|null};
 const ENDPOINT="https://dvffqttaulvnitdqmvml.supabase.co/functions/v1/clarity-preview-registry";
 
 export default function ResearchIntegrity(){
@@ -72,6 +73,18 @@ export default function ResearchIntegrity(){
         </div>
         <aside><span className="sectionNumber">03 / WHAT THIS DOES NOT VERIFY</span><h3>Data present ≠ data proven.</h3><p>This automated audit cannot independently confirm operator licensing, company ownership, withdrawal reliability, regulatory restrictions or complaint allegations.</p><p>Those claims require source-backed research, editorial review and, for legal status, official regulator records.</p><Link href="/research">Read our methodology ↗</Link></aside>
       </div></>:<div className="emptyDirectory">{refreshing?"Loading the latest database snapshot…":"No verified health snapshot is available from Supabase yet. The existing operator directory remains accessible."}</div>}
+      <section className="monitoringPublic">
+        <span className="sectionNumber">04 / DURABLE SOURCE MONITORING</span>
+        <h2>Observed website access, not safety ratings</h2>
+        <p>Supabase now stores Radar jobs and source-access outcomes. Successful fetches can establish a text baseline; any detected difference remains unverified until independent review.</p>
+        {summary?.monitoring?<><div className="monitoringPublicStats">
+          <div><span>MONITORED SOURCES</span><strong>{summary.monitoring.registered_sources}</strong></div>
+          <div><span>RECENT ACCESS ATTEMPTS</span><strong>{summary.monitoring.recent_attempts}</strong></div>
+          <div><span>SUCCESSFUL FETCHES</span><strong>{summary.monitoring.successful_fetches}</strong></div>
+          <div><span>ACCESS OR ROBOTS RESTRICTIONS</span><strong>{summary.monitoring.restricted_or_review_required}</strong></div>
+          <div><span>UNVERIFIED CHANGES</span><strong>{summary.monitoring.unverified_change_flags}</strong></div>
+        </div><small>{summary.monitoring.scope}. Latest observation: {summary.monitoring.latest_attempt_at?new Date(summary.monitoring.latest_attempt_at).toLocaleString():"None yet"}.</small></>:<p className="emptyInline">The source-monitoring summary is currently unavailable. No status is inferred.</p>}
+      </section>
       <div className="integrityFooter"><span>CLARITY INTELLIGENCE / PUBLIC RESEARCH PREVIEW</span><Link href="/operators">Explore operator records ↗</Link></div>
     </section>
   </main>
