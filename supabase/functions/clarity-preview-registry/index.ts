@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const corsOrigin = "https://casino-intelligence-preview.onrender.com";
-const requestedSlugs = ["stake","chumba-casino","betmgm","bet365","polymarket"];
+const requestedSlugs = ["stake","chumba-casino","betmgm","bet365","polymarket","888-casino","betway","leovegas","draftkings","fanduel"];
 const commonHeaders = {
   "Access-Control-Allow-Origin": corsOrigin,
   "Access-Control-Allow-Headers": "authorization, apikey, content-type",
@@ -35,15 +35,17 @@ Deno.serve(async(req)=>{
     const casinos=await lookup("casinos","select=id,slug,name,summary,publication_status&slug=in.("+slugs+")");
     const ids=casinos.map((x:{id:string})=>x.id).join(",");
     if(!ids)return response({operators:[],count:0,source:"supabase",status:"research_preview",quality:null});
-    const [verticals,domains]=await Promise.all([
+    const [verticals,domains,provenance]=await Promise.all([
       lookup("platform_verticals","select=casino_id,vertical&casino_id=in.("+ids+")"),
-      lookup("casino_domains","select=casino_id,domain,is_primary&casino_id=in.("+ids+")")
+      lookup("casino_domains","select=casino_id,domain,is_primary&casino_id=in.("+ids+")"),
+      lookup("registry_provenance","select=casino_id,source_url,source_name,jurisdiction,reference_date&casino_id=in.("+ids+")")
     ]);
     const operators=casinos.map((x:{id:string;slug:string;name:string;publication_status:string})=>({
       slug:x.slug,name:x.name,
       verticals:verticals.filter((v:{casino_id:string})=>v.casino_id===x.id).map((v:{vertical:string})=>v.vertical),
       official_url:(()=>{const d=domains.find((v:{casino_id:string;is_primary:boolean})=>v.casino_id===x.id&&v.is_primary);return d?"https://"+d.domain+"/":"";})(),
       status:x.publication_status,
+      provenance:(()=>{const p=provenance.find((v:{casino_id:string})=>v.casino_id===x.id);return p?{source_name:p.source_name,jurisdiction:p.jurisdiction,reference_date:p.reference_date,source_url:p.source_url}:null;})(),
       rating:null,
       approved_evidence_count:0
     }));
