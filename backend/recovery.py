@@ -84,7 +84,7 @@ def research_health(x_admin_key: str = Header(default="")):
     evidence = read("""SELECT status,COUNT(*) AS count FROM evidence_records GROUP BY status""")
     scores = read("""SELECT COUNT(*) AS count FROM evidence_records
                      WHERE status='approved'""")[0]["count"]
-    recent = read("""SELECT created_at,action,entity_type FROM editorial_audit
+    recent = read("""SELECT created_at,action,object_type AS entity_type FROM editorial_audit
                       ORDER BY id DESC LIMIT 10""")
     return {
         "operators":counts["total"],
