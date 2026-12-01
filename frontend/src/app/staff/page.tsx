@@ -4,6 +4,7 @@ import DurableRadar from "../../components/DurableRadar";
 import RegulatoryDesk from "../../components/RegulatoryDesk";
 import ScoringReadiness from "../../components/ScoringReadiness";
 import RatingMethodologyDesk from "../../components/RatingMethodologyDesk";
+import AssessmentWorkflow from "../../components/AssessmentWorkflow";
 import RegulatoryEvidenceWorkflow from "../../components/RegulatoryEvidenceWorkflow";
 import {useEffect,useState} from "react";
 import Link from "next/link";
@@ -170,6 +171,7 @@ export default function StaffPortal(){
         <RegulatoryEvidenceWorkflow accessToken={token} role={staffRole}/>
         <ScoringReadiness accessToken={token}/>
         <RatingMethodologyDesk accessToken={token}/>
+        <AssessmentWorkflow token={token} role={staffRole}/>
         <div className="staffWorkflow">
           {["admin","editor"].includes(staffRole)&&<form className="staffEvidenceForm" onSubmit={submitResearch}>
             <span className="sectionNumber">04 / EVIDENCE COLLECTION</span><h3>Submit source-backed research</h3>
