@@ -172,3 +172,43 @@
 .ratingConflict strong{font-size:12px;color:#24482e}.ratingConflict small,.ratingConflict span{font-size:11px;color:#728675;line-height:1.6}
 @media(max-width:920px){.ratingMethodColumns{grid-template-columns:1fr}.ratingMethodBanner{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:550px){.ratingMethodDesk{padding:18px}.ratingMethodBanner{padding:17px}.ratingMethodBanner strong{font-size:15px}}
+
+
+/* Evidence-gated editor and reviewer assessments */
+.assessmentWorkflow{background:#fff;border:1px solid #d8e2d4;padding:29px;margin:35px 0}
+.assessmentTotals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:25px 0}
+.assessmentTotals>div{padding:19px;background:#edf3ea;border:1px solid #d5e3d1;display:flex;flex-direction:column;gap:9px}
+.assessmentTotals strong{font-size:29px;color:#245238}.assessmentTotals span{font-size:11px;color:#6b7f70}
+.assessmentWorkflow h4{font-size:19px;letter-spacing:-.045em;margin:0 0 15px}
+.assessmentNew{border:1px solid #dce5d8;padding:22px;background:#fafcf8;margin-bottom:25px}
+.assessmentNew>p,.assessmentWorkflow .assessmentDecision p,.assessmentRules p,.assessmentConflictDesk>p{font-size:12px;color:#728575;line-height:1.7}
+.assessmentFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.assessmentWorkflow label{display:flex;flex-direction:column;gap:8px;font-size:10px;letter-spacing:.07em;font-weight:800;color:#5a755c}
+.assessmentWorkflow input,.assessmentWorkflow select,.assessmentWorkflow textarea{padding:12px;font-size:12px;font-family:inherit;font-weight:500;color:#243f2a;border:1px solid #cbdac7;background:#fff;letter-spacing:normal;min-width:0;width:100%}
+.assessmentWorkflow textarea{min-height:78px;resize:vertical;line-height:1.55}
+.assessmentWorkflow button{padding:12px 16px;background:#1c4831;color:#fff;border:0;font-weight:800;font-size:11px;cursor:pointer}
+.assessmentWorkflow button:disabled{opacity:.5;cursor:not-allowed}
+.assessmentReason{margin:16px 0}
+.assessmentMain{display:grid;grid-template-columns:1.15fr .85fr;gap:24px}
+.assessmentMain>div,.assessmentMain aside{border:1px solid #dce5d8;padding:22px;background:#fafcf8}
+.assessmentSelect{margin-bottom:17px}
+.assessmentDetails{display:flex;flex-direction:column;gap:7px;border-top:1px solid #d8e3d4;padding-top:15px}
+.assessmentDetails b{font-size:13px;color:#254831}.assessmentDetails small,.assessmentDetails p{font-size:11px;color:#718873;margin:0;line-height:1.7}
+.assessmentFactorProgress{margin:20px 0;border-top:1px solid #dee8dc}
+.assessmentFactorProgress>div{border-bottom:1px solid #dee8dc;padding:12px 0;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.assessmentFactorProgress span{font-size:12px;color:#4e7155}
+.assessmentFactorProgress b{font-size:10px;color:#85683e;text-align:right}
+.assessmentFactorForm,.assessmentDecision{display:flex;flex-direction:column;gap:13px;border-top:1px solid #d5e2d1;padding-top:20px;margin-top:15px}
+.assessmentFactorForm>p{font-size:11px;color:#886b45}
+.assessmentActionPair{display:flex;flex-wrap:wrap;gap:8px}
+.assessmentActionPair button:last-child{background:#f5eae4;color:#995d4b;border:1px solid #e5cfc5}
+.assessmentRules{background:#e7eee4;border:1px solid #d6e1d1;padding:18px;margin-top:25px}
+.assessmentRules b{color:#294f36;font-size:12px}
+.assessmentConflictDesk,.assessmentHistory{margin-top:30px;padding-top:27px;border-top:1px solid #d5e2d1}
+.assessmentConflictDesk>article{padding:18px;border:1px solid #dce6da;margin:12px 0;display:flex;flex-direction:column;gap:11px}
+.assessmentConflictDesk b,.assessmentHistory b{font-size:12px;color:#2b563a}
+.assessmentConflictDesk article p{font-size:12px;color:#687d6e;line-height:1.7}
+.assessmentHistory>div{padding:13px 0;border-bottom:1px solid #dfe7dc;display:flex;flex-direction:column;gap:5px}
+.assessmentHistory small,.assessmentHistory p{font-size:11px;color:#748675;margin:0}
+@media(max-width:960px){.assessmentMain{grid-template-columns:1fr}.assessmentFields{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.assessmentWorkflow{padding:16px}.assessmentTotals,.assessmentFields{grid-template-columns:1fr}.assessmentMain>div,.assessmentMain aside{padding:16px}}
