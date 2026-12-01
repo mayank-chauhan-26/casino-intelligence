@@ -9,7 +9,8 @@ type Factor={methodology_id:string;factor_key:string;factor_label:string;weight:
 type EvidenceFact={id:string;casino_id:string;criterion:string;value:Record<string,unknown>;observed_at:string};
 type Assessment={id:string;casino_id:string;methodology_id:string;jurisdiction:string;status:string;analyst_id:string|null;proposed_score:number|null;evidence_confidence:number|null;created_at:string;reviewer_rationale:string|null};
 type Input={assessment_id:string;factor_key:string;factor_score:number;supporting_fact_id:string;rationale:string};
-type Conflict={id:string;casino_id:string;status:string;field_key:string;jurisdiction:string;description:string;raised_by:string|null};
+type Conflict={id:string;casino_id:string;status:string;field_key:string;jurisdiction:string;description:string;raised_by:string|null;fact_a_id:string|null;fact_b_id:string|null};
+type EvidenceLink={evidence_id:string;entity_id:string;entity_type:string};
 type Source={id:string;url:string;kind:string;captured_at:string};
 type Event={id:number;assessment_id:string|null;conflict_id:string|null;event_type:string;rationale:string;created_at:string};
 const factMap:Record<string,string[]>={
@@ -35,6 +36,7 @@ export default function AssessmentWorkflow({token,role}:{token:string;role:strin
  const [inputs,setInputs]=useState<Input[]>([]);
  const [conflicts,setConflicts]=useState<Conflict[]>([]);
  const [sources,setSources]=useState<Source[]>([]);
+ const [links,setLinks]=useState<EvidenceLink[]>([]);
  const [events,setEvents]=useState<Event[]>([]);
  const [myId,setMyId]=useState("");
  const [casinoId,setCasinoId]=useState("");
@@ -73,9 +75,10 @@ export default function AssessmentWorkflow({token,role}:{token:string;role:strin
     "casino_facts?select=id,casino_id,criterion,value,observed_at&verification_status=eq.verified&superseded_at=is.null&limit=250",
     "rating_assessments?select=id,casino_id,methodology_id,jurisdiction,status,analyst_id,proposed_score,evidence_confidence,created_at,reviewer_rationale&order=created_at.desc&limit=150",
     "rating_assessment_factors?select=assessment_id,factor_key,factor_score,supporting_fact_id,rationale&limit=400",
-    "rating_evidence_conflicts?select=id,casino_id,status,field_key,jurisdiction,description,raised_by&status=eq.unresolved&limit=100",
+    "rating_evidence_conflicts?select=id,casino_id,status,field_key,jurisdiction,description,raised_by,fact_a_id,fact_b_id&status=eq.unresolved&limit=100",
     "evidence?select=id,url,kind,captured_at&is_demo=eq.false&order=captured_at.desc&limit=100",
-    "rating_workflow_events?select=id,assessment_id,conflict_id,event_type,rationale,created_at&order=created_at.desc&limit=40"
+    "rating_workflow_events?select=id,assessment_id,conflict_id,event_type,rationale,created_at&order=created_at.desc&limit=40",
+    "evidence_links?select=evidence_id,entity_id,entity_type&entity_type=eq.casino_facts&limit=400"
    ];
    const options={headers:headers(token),cache:"no-store" as const};
    const [who,...responses]=await Promise.all([
@@ -84,7 +87,7 @@ export default function AssessmentWorkflow({token,role}:{token:string;role:strin
    const person=await requireOk(who);
    const data=await Promise.all(responses.map(requireOk));
    setMyId(person.id||"");setMethods(data[0]);setCasinos(data[1]);setFactors(data[2]);
-   setFacts(data[3]);setAssessments(data[4]);setInputs(data[5]);setConflicts(data[6]);setSources(data[7]);setEvents(data[8]);
+   setFacts(data[3]);setAssessments(data[4]);setInputs(data[5]);setConflicts(data[6]);setSources(data[7]);setEvents(data[8]);setLinks(data[9]);
    setCasinoId(v=>data[1].some((x:Casino)=>x.id===v)?v:data[1][0]?.id||"");
    setMethodId(v=>data[0].some((x:Method)=>x.id===v)?v:data[0][0]?.id||"");
    setSelectedId(v=>data[4].some((x:Assessment)=>x.id===v)?v:data[4][0]?.id||"");
@@ -175,9 +178,10 @@ export default function AssessmentWorkflow({token,role}:{token:string;role:strin
     {conflicts.map(c=><article key={c.id}>
       <b>{names.get(c.casino_id)||"Operator"} · {c.field_key} · {c.jurisdiction}</b><p>{c.description}</p>
       {isApprover&&<><label>SUPPORTING EVIDENCE<select value={conflictSources[c.id]||""} onChange={e=>setConflictSources(v=>({...v,[c.id]:e.target.value}))}>
-         <option value="">Select source</option>{sources.map(s=><option key={s.id} value={s.id}>{s.kind} · {s.url.slice(0,85)}</option>)}
+         <option value="">Select source</option>{sources.filter(source=>links.some(link=>link.evidence_id===source.id&&(link.entity_id===c.fact_a_id||link.entity_id===c.fact_b_id))).map(s=><option key={s.id} value={s.id}>{s.kind} · {s.url.slice(0,85)}</option>)}
       </select></label>
       <label>RESOLUTION RATIONALE<textarea minLength={25} value={conflictReasons[c.id]||""} onChange={e=>setConflictReasons(v=>({...v,[c.id]:e.target.value}))}/></label>
+      <p className="staffFootnote">Only sources linked to a disputed fact are eligible. A new independent source must first be documented and linked to the relevant fact.</p>
       <div className="assessmentActionPair"><button disabled={busy||!conflictSources[c.id]||(conflictReasons[c.id]||"").trim().length<25}
        onClick={()=>act("reconcile_conflict",{p_conflict_id:c.id,p_evidence_id:conflictSources[c.id],p_reason:conflictReasons[c.id]})}>Resolve with evidence</button>
        <button disabled={busy||!conflictSources[c.id]||(conflictReasons[c.id]||"").trim().length<25}
