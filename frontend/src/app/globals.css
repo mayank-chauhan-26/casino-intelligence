@@ -147,3 +147,28 @@
 .regWorkflowHistory p{flex-basis:100%;margin:0}
 @media(max-width:920px){.regWorkflowColumns{grid-template-columns:1fr}}
 @media(max-width:560px){.regWorkflow{padding:16px}.regWorkflowSummary{grid-template-columns:1fr}.regWorkflowForm,.regWorkflowReview{padding:15px}}
+
+
+/* Private Clarity rating methodology, pending human calibration */
+.ratingMethodDesk{background:#fff;border:1px solid #d8e2d5;padding:29px;margin:35px 0}
+.ratingMethodBanner{background:#193d2c;color:#fff;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:16px;padding:26px;margin:25px 0 32px}
+.ratingMethodBanner>div{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ratingMethodBanner span{font-size:9px;letter-spacing:.12em;font-weight:800;color:#a6c6ac}
+.ratingMethodBanner strong{font-size:18px;letter-spacing:-.03em;overflow-wrap:anywhere}
+.ratingMethodColumns{display:grid;grid-template-columns:1.2fr 1fr;gap:30px}
+.ratingMethodDesk h4{font-size:21px;letter-spacing:-.05em;margin:0 0 20px}
+.ratingFactors{border-top:1px solid #e0e8de}
+.ratingFactors article{padding:17px 0;border-bottom:1px solid #e0e8de}
+.ratingFactorHead{display:flex;justify-content:space-between;gap:15px;align-items:center}
+.ratingFactorHead b{font-size:13px;color:#2d4d36}.ratingFactorHead strong{font-size:16px;color:#346a45}
+.ratingFactorTrack{height:4px;background:#e3ede0;margin:13px 0}.ratingFactorTrack span{display:block;height:100%;background:#386649}
+.ratingFactors p,.ratingMethodColumns aside>p,.ratingConflictPanel>p{font-size:11px;color:#748a78;line-height:1.75}
+.ratingMethodColumns aside{padding:23px;background:#edf2e9;border:1px solid #d8e3d3;align-self:start}
+.ratingGateList{border-top:1px solid #d6e2d2}
+.ratingGateList>div{padding:13px 0;border-bottom:1px solid #d6e2d2;display:flex;flex-direction:column;gap:5px}
+.ratingGateList b{font-size:12px;color:#2e5037}.ratingGateList span{font-size:11px;color:#728673}
+.ratingConflictPanel{margin-top:35px;border-top:1px solid #dce7d9;padding-top:29px}
+.ratingConflict{display:flex;flex-direction:column;gap:8px;padding:15px 0;border-bottom:1px solid #e2ebe0}
+.ratingConflict strong{font-size:12px;color:#24482e}.ratingConflict small,.ratingConflict span{font-size:11px;color:#728675;line-height:1.6}
+@media(max-width:920px){.ratingMethodColumns{grid-template-columns:1fr}.ratingMethodBanner{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){.ratingMethodDesk{padding:18px}.ratingMethodBanner{padding:17px}.ratingMethodBanner strong{font-size:15px}}
