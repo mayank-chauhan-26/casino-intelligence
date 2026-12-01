@@ -14,4 +14,4 @@ export const benchmarks=[
 {name:"Casinomeister",focus:"Accreditation and rogue warnings",url:"https://www.casinomeister.com/online-casinos/accredited/"},
 {name:"Gambling.com",focus:"Country-specific review research",url:"https://www.gambling.com/in/online-casinos/reviews"}
 ];
-export const ratingWeights=[["Licensing & regulation",20],["Player safety & fairness",20],["Payment reliability",15],["Reputation & complaints",15],["Transparency of terms",10],["Responsible gambling",10],["Customer support",5],["User experience",5]] as const;
+export const ratingWeights=[["Regulatory assurance",25],["Withdrawal fairness",20],["Ownership transparency",15],["Player protection",15],["Jurisdiction clarity",15],["Complaint handling",10]] as const;
