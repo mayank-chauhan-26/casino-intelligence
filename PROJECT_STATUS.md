@@ -241,3 +241,17 @@ Outstanding: build actual analyst/approver regulator evidence decision workflow 
 - Details, criteria, test scope and required calibration work: `docs/rating-methodology-phase14.md`.
 
 **Next:** End-to-end analyst/approver workflow for six factor inputs under verified, jurisdiction-specific evidence; calibrated historical test cases, contradiction appeal/resolution and explicit methodology activation controls. No Clarity safety ratings should appear until that work is complete.
+
+
+## Phase 15 — 2026-12-01: authenticated assessment drafts and independent review
+
+- Added private `rating_workflow_events` table for timestamped, role-protected editorial events. Staff clients have SELECT but not direct table mutation grants.
+- Deployed role-checked `public.rating_workflow` SECURITY INVOKER wrapper around `app.internal_rating_workflow` in the unexposed app schema. Anonymous callers cannot execute the RPC; verified staff roles and JWT identities are required inside the privileged implementation.
+- Implemented draft assessment creation for admin/editor; analyst-only, independently verified source-backed factor entry; submission requiring active methodology, six inputs, readiness, confidence ≥0.8 and no unresolved conflicts; and independent admin/approver decisions. These actions never directly publish `casino_scores`.
+- Implemented source-conflict resolution and dismissal with a separate authorized reviewer, rationale and an HTTPS non-demo citation **linked to one of the disputed facts**. The original conflict record remains available.
+- Added `AssessmentWorkflow` component to `/staff` with author drafts, factor inputs, reviewer decisions, conflict evidence and a private audit timeline. Users without verified factor facts are shown that evidence is missing rather than invited to invent ratings.
+- Fixed a PL/pgSQL variable-shadowing issue found by a transactional SQL smoke test. Retested a real authorized staff role in a **rolled-back transaction**: draft creation succeeded and attempted submission under the experimental methodology was blocked. A role-less authenticated account was also denied.
+- Supabase check confirms zero current assessments, factors, workflow events, conflicts and ratings after tests. All synthetic inputs were rolled back.
+- GitHub frontend build, API tests and PostgreSQL integration jobs passed for the initial integration commit. Final combined commit verification and Render deployment must be checked separately.
+- Outstanding: an independent second approver account; actual verified licensing and operator facts; controlled activation and calibration of versioned methodology; full two-user browser testing and appeal mechanisms.
+- Documentation: `docs/rating-assessment-workflow-phase15.md`.
