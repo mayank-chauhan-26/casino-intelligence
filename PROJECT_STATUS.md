@@ -224,3 +224,20 @@ Outstanding: build actual analyst/approver regulator evidence decision workflow 
 - After hardening, Supabase security advisor no longer reports the new authenticated-executable public SECURITY DEFINER warning. Two pre-existing warnings remain: pg_net extension placement and disabled leaked-password screening.
 - Tested role-less authenticated calls are denied. An authorized synthetic proposal and same-author review denial were tested in a **rolled-back database transaction**, and row counts confirm 0 surviving proposals, decisions, source evidence or safety scores.
 - These are SQL-level security tests, not a substitute for a real separate-account staff UI approval test. No new user was invented; a confirmed admin role already exists and a distinct approver is still needed.
+
+
+## Phase 14 — 2026-12-01: proposed, versioned and evidence-gated rating methodology
+
+- Studied the five mandatory benchmark methodologies (Casino Guru, AskGamblers, Casino.org, Casinomeister, Gambling.com); deliberately avoided copying rating scores or blacklisting outcomes.
+- Introduced **one experimental draft** methodology, `clarity-casino-research-0.1-draft`, stored in existing `scoring_methodologies` with six proposed factors: regulatory assurance 25%, withdrawal fairness 20%, ownership transparency 15%, player protection 15%, jurisdiction clarity 15%, complaints 10%. This draft is intended for real-money casino calibration, not other online gaming verticals.
+- Added `rating_methodology_factors`, `rating_assessments`, `rating_assessment_factors`, `rating_evidence_conflicts` with staff-only RLS and no direct public edits. Future assessments need independently verified linked facts, explicit region, factor-by-factor reasoning and a distinct human reviewer.
+- Tightened the existing `casino_scores` public-read policy: **only current rated scores for published operators using active methodology** can become publicly accessible. Prevents a draft operator rating from leaking via the earlier permissive policy.
+- Added SQL gates to reject published scores from draft/inactive methodologies, missing evidence, wrong jurisdiction, incomplete six-factor input, mathematically inconsistent weighting, absent separate reviewer, low confidence or unresolved source conflicts. Draft assessment creation and invalid approval were exercised in a rolled-back SQL test.
+- Added idempotent, source-backed **potential contradiction** detection for verified facts in the same operator, criterion and jurisdiction. Scheduled `clarity-daily-rating-conflicts` at 03:50 UTC. Differences require human review; no automatic accusations or safety conclusions.
+- During negative testing, a constraint incorrectly rejected unassigned draft assessments because both reviewer UUIDs were NULL. Fixed the constraint and reran the rollback test successfully.
+- Updated `/research` to display the same six-factor draft as the database, replacing an outdated conflicting eight-factor display. Added a staff-only `RatingMethodologyDesk` with weights, version, conflict queue and publication requirements.
+- SQL verification confirms **one draft methodology, zero assessment records, zero conflict records, zero rating records, zero score-ready operators**. A synthetic attempted 97/100 current score was rejected and no test records remained.
+- Supabase security advisor has only two pre-existing warnings: pg_net extension in public (nonrelocatable), and leaked-password screening disabled. No new paid plan or service added.
+- Details, criteria, test scope and required calibration work: `docs/rating-methodology-phase14.md`.
+
+**Next:** End-to-end analyst/approver workflow for six factor inputs under verified, jurisdiction-specific evidence; calibrated historical test cases, contradiction appeal/resolution and explicit methodology activation controls. No Clarity safety ratings should appear until that work is complete.
