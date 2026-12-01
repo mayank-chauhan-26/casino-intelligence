@@ -24,7 +24,7 @@ Actions available:
 2. `factor`: only original analyst may enter/replace individual factor scores; each requires a **current, verified, source-linked non-demo fact** with a matching criterion for the factor. The existing factor validation trigger also applies.
 3. `submit`: requires active (not draft) methodology, all six factors, score reconciliation, evidence confidence of at least 0.8, verified readiness and no unresolved conflicts. It records an `under_review` assessment but never publishes a score.
 4. `approve`/`reject`: requires a distinct administrator/approver, 25-character reviewer rationale and database checks covering exact jurisdiction and independently verified sources. An internal approval never writes `casino_scores` automatically.
-5. `reconcile_conflict`/`dismiss_conflict`: requires a separate reviewer where a raiser exists, an existing non-demo HTTPS evidence record and reasoned judgement. It preserves the original contradiction and final outcome.
+5. `reconcile_conflict`/`dismiss_conflict`: requires a separate reviewer where a raiser exists, an existing non-demo HTTPS evidence record **linked to one of the disputed facts**, and reasoned judgement. It preserves the original contradiction and final outcome.
 
 Public/staff UI: `frontend/src/components/AssessmentWorkflow.tsx` on `/staff`, with draft creation, factor scoring, independent decisions, conflict evidence resolution and audit timeline. It displays missing evidence rather than guessing factor values.
 
@@ -42,7 +42,7 @@ Public/staff UI: `frontend/src/components/AssessmentWorkflow.tsx` on `/staff`, w
 - One verified administrator currently has a staff role. For a real two-person approval test, the owner must invite a **different trusted human reviewer** to Supabase Auth and assign them `approver`, without sharing passwords/tokens.
 - The first evidence-backed assessment also needs current official regulatory information, independently verified source facts and an active calibrated methodology. No casino currently satisfies those requirements.
 - Do not activate the experimental methodology or publish ratings until scoring bias tests, historical calibration, source disputes, player-safety checks and editorial governance are completed.
-- The existing source conflict resolution flow should gain a further operator-level independent arbitration review before production.
+- The source conflict resolution flow requires a source linked to a disputed fact and should gain a further operator-level independent arbitration review before production.
 - The current draft UI is a first authenticated editorial tool, not a production moderation system; real browser interactions have not yet been independently tested.
 
 No paid infrastructure was added.
